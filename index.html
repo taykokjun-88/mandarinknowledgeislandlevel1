@@ -288,35 +288,35 @@ button.gcard:hover{border-color:var(--gold)}
   linear-gradient(-45deg,transparent calc(50% - .5px),var(--outline) 50%,transparent calc(50% + .5px)),var(--panel);touch-action:none}
 .sw-msg{margin:0;text-align:center;font-size:14px;color:var(--muted)}
 /* build */
-.coinbar{display:flex;align-items:center;gap:6px;font-size:14px;flex:none}.coinbar b{font-size:19px;font-variant-numeric:tabular-nums}
-.build-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex:none}
-.subtabs{display:flex;gap:4px;flex:1;min-width:0}.subtab{flex:1;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 6px;font-weight:700;font-size:13px;line-height:1.15;white-space:nowrap}
+.coinbar{display:flex;align-items:center;gap:5px;font-size:14px;flex:none}.coinbar b{font-size:18px;font-variant-numeric:tabular-nums}
+.build-bar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;flex:none}
+.subtabs{display:flex;gap:4px;flex:1;min-width:0}.subtab{flex:1;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:5px 4px;font-weight:700;font-size:13px;line-height:1.15;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .subtab[aria-selected="true"]{border-color:var(--gold);background:var(--gold-soft)}
 .subtab .ui-en{display:block;margin:0;font-size:10px;font-weight:400}
-.peek-btn{flex:none;border:1.5px solid var(--line);background:var(--panel-2);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.peek-btn{flex:none;border:1.5px solid var(--line);background:var(--panel-2);border-radius:10px;padding:5px 8px;font-size:12px;font-weight:700;white-space:nowrap}
 .peek-btn:hover{border-color:var(--gold)}
 /* compact fixed split layout in build mode (both desktop and mobile) */
 .drawer.build-mode{display:flex!important;flex-direction:column!important;overflow:hidden!important}
-.drawer.build-mode .d-head{padding:10px 48px 8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drawer.build-mode .d-head{padding:8px 46px 6px 14px!important;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .drawer.build-mode .d-head .d-sub,.drawer.build-mode .d-head .meta{display:none!important}
-.drawer.build-mode .d-head .d-title{font-size:24px;margin:0;padding:0;line-height:1.1}
-.drawer.build-mode .d-close{top:8px;right:10px;width:32px;height:32px}
-.drawer.build-mode .tabbar{position:static;padding:6px 12px;box-shadow:none}
-.drawer.build-mode .tab{padding:6px 8px;font-size:13px}
-.drawer.build-mode .d-body{flex:1;min-height:0;overflow:hidden!important;display:flex;flex-direction:column;gap:8px;padding:8px 14px 0!important}
-.drawer.build-mode #bView{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.drawer.build-mode .d-head .d-title{font-size:22px!important;margin:0;padding:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer.build-mode .d-close{top:6px;right:10px;width:30px;height:30px}
+.drawer.build-mode .tabbar{position:static!important;padding:5px 10px!important;box-shadow:none!important}
+.drawer.build-mode .tab{padding:5px 6px;font-size:12.5px}
+.drawer.build-mode .d-body{flex:1;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:6px;padding:6px 12px 0!important}
+.drawer.build-mode #bView{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 /* peek mode: collapse drawer to admire/rotate the 3D island */
 .drawer.peek{height:auto!important;bottom:auto!important;top:12px!important}
 @media (max-width:720px), (max-width:1100px) and (orientation:portrait){
   .drawer.peek{top:auto!important;bottom:0!important;padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 .drawer.peek .tabbar,.drawer.peek #bView{display:none!important}
-.drawer.peek .d-body{flex:none;padding:8px 14px 10px!important}
+.drawer.peek .d-body{flex:none;padding:6px 12px 10px!important}
 /* 6-plot grid: always pinned above the shop */
 .plot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;padding:6px;border-radius:14px;background:linear-gradient(160deg,rgba(47,125,107,.12),rgba(121,207,90,.14));border:1px solid var(--line)}
 .plot-grid.picking .pcard{border-color:var(--gold);animation:pulsePlot 1.2s ease-in-out infinite}
 @keyframes pulsePlot{0%,100%{box-shadow:0 0 0 0 rgba(168,122,18,.35)}50%{box-shadow:0 0 0 3px rgba(168,122,18,.55)}}
-.pcard{position:relative;border:1.5px dashed var(--line);background:rgba(255,255,255,.55);border-radius:11px;padding:5px 4px 4px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;color:var(--ink);touch-action:none;transition:transform .12s,border-color .12s,background .12s}
+.pcard{position:relative;border:1.5px dashed var(--line);background:rgba(255,255,255,.55);border-radius:11px;padding:5px 4px 4px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;color:var(--ink);touch-action:manipulation;transition:transform .12s,border-color .12s,background .12s}
 :root[data-theme="dark"] .pcard{background:rgba(255,255,255,.06)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pcard{background:rgba(255,255,255,.06)}}
 .pcard.on{border-style:solid;border-color:var(--ok);background:var(--panel)}
@@ -342,7 +342,7 @@ button.gcard:hover{border-color:var(--gold)}
 /* independently scrollable shop area */
 .shop-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px calc(24px + env(safe-area-inset-bottom,0px))}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px}
-.item{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .12s,transform .1s}
+.item{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:border-color .12s,transform .1s}
 .item:hover:not(:disabled):not(.off){border-color:var(--gold);transform:translateY(-1px)}.item:disabled{opacity:.45;cursor:not-allowed}
 .item b{font-size:13px;line-height:1.2}.item .en{font-size:11px;color:var(--muted);line-height:1.15}
 .price{display:flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -352,6 +352,23 @@ button.gcard:hover{border-color:var(--gold)}
 .dragging{opacity:.35}
 .drag-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:rotate(-3deg) scale(1.05);box-shadow:var(--shadow)}
 .item .py{font-size:12px;color:var(--red)}
+/* phones & portrait tablets: ultra-compact single-row 6-plot strip so the shop has full room */
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait){
+  .subtab .ui-en{display:none}
+  .plot-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px}
+  .pcard{min-height:48px;padding:12px 2px 3px;border-radius:9px}
+  .pcard .pno{top:2px;left:2px;min-width:14px;height:14px;line-height:14px;font-size:9px}
+  .pcard .prm{display:none}
+  .pcard .thumb{width:28px;height:28px}
+  .pcard b{display:none}
+  .pcard .ph{font-size:15px;font-weight:700}.pcard .ph .ui-en{display:none}
+  .selbar{padding:4px 8px;min-height:28px;font-size:12px}
+  .selbar .stxt .ui-en{display:none}
+  .shop{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .item{padding:6px 4px;cursor:pointer}
+  .item .thumb{height:44px}
+  .item b{font-size:12px}.item .en{font-size:10px}
+}
 .worlds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .world{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
 .world .wn{font-size:12px;color:var(--muted)}.world b{font-size:17px}.world b .ui-en{display:block;font-size:12px;font-weight:400;color:var(--muted)}.world .wc{font-size:12px;color:var(--muted)}
@@ -3366,20 +3383,17 @@ function renderDecor(view, body, keepScroll){
 }
 function enableDrag(root, sel, onDrop){
   root.querySelectorAll(sel).forEach(el=>{
-    el.addEventListener("pointerdown",e=>{ if(e.button>0) return; if(el.classList.contains("off")) return; if(e.target.closest&&e.target.closest(".prm")) return;
-      const sx=e.clientX, sy=e.clientY, touch=e.pointerType!=="mouse"; let ghost=null, timer=null, live=!touch, over=null;
-      const start=()=>{ ghost=el.cloneNode(true); ghost.className+=" drag-ghost"; ghost.style.width=Math.min(el.offsetWidth,120)+"px"; document.body.appendChild(ghost); el.classList.add("dragging"); move(lastX,lastY); if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){} };
+    el.addEventListener("pointerdown",e=>{ if(e.pointerType!=="mouse" || e.button>0) return; if(el.classList.contains("off")) return; if(e.target.closest&&e.target.closest(".prm")) return;
+      const sx=e.clientX, sy=e.clientY; let ghost=null, over=null;
+      const start=()=>{ ghost=el.cloneNode(true); ghost.className+=" drag-ghost"; ghost.style.width=Math.min(el.offsetWidth,120)+"px"; document.body.appendChild(ghost); el.classList.add("dragging"); move(lastX,lastY); };
       let lastX=sx, lastY=sy;
       const move=(x,y)=>{ if(!ghost) return; ghost.style.left=(x-ghost.offsetWidth/2)+"px"; ghost.style.top=(y-24)+"px"; ghost.style.display="none"; const t=document.elementFromPoint(x,y); ghost.style.display=""; const p=t&&t.closest("[data-plot]"); if(over&&over!==p) over.classList.remove("over"); over=p; if(p) p.classList.add("over"); };
-      if(touch) timer=setTimeout(()=>{ live=true; start(); },180);
       const onMove=ev=>{ lastX=ev.clientX; lastY=ev.clientY; const d=Math.hypot(ev.clientX-sx,ev.clientY-sy);
-        if(!live){ if(d>10){ clearTimeout(timer); cleanup(); } return; }
         if(!ghost){ if(d>5) start(); else return; }
         move(ev.clientX, ev.clientY); };
-      const blockScroll=ev=>{ if(ghost) ev.preventDefault(); };
-      const onUp=()=>{ clearTimeout(timer); if(ghost){ el.dataset.dragged="1"; setTimeout(()=>delete el.dataset.dragged,350); if(over){ over.classList.remove("over"); onDrop(el, over); } } cleanup(); };
-      const cleanup=()=>{ if(ghost) ghost.remove(); ghost=null; el.classList.remove("dragging"); removeEventListener("pointermove",onMove); removeEventListener("pointerup",onUp); removeEventListener("pointercancel",onUp); removeEventListener("touchmove",blockScroll); };
-      addEventListener("pointermove",onMove); addEventListener("pointerup",onUp); addEventListener("pointercancel",onUp); addEventListener("touchmove",blockScroll,{passive:false});
+      const onUp=()=>{ if(ghost){ el.dataset.dragged="1"; setTimeout(()=>delete el.dataset.dragged,350); if(over){ over.classList.remove("over"); onDrop(el, over); } } cleanup(); };
+      const cleanup=()=>{ if(ghost) ghost.remove(); ghost=null; el.classList.remove("dragging"); removeEventListener("pointermove",onMove); removeEventListener("pointerup",onUp); removeEventListener("pointercancel",onUp); };
+      addEventListener("pointermove",onMove); addEventListener("pointerup",onUp); addEventListener("pointercancel",onUp);
     });
   });
 }
