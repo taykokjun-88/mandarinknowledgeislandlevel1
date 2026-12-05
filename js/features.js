@@ -89,6 +89,7 @@ function rvAnswer(j){
 function rvFinish(body){
   const first=!reviewedToday(); let streak=(state.rv&&state.rv.n)||0;
   if(first){ const y=state.rv&&state.rv.d===dayAdd(todayStr(),-1); streak=y?streak+1:1; state.rv={d:todayStr(), n:streak, best:Math.max(streak,(state.rv&&state.rv.best)||0), w:((state.rv&&state.rv.w)||0)+R.n}; save(true); earn(3,"今日复习"); FX.confetti&&FX.confetti(); }
+  try{ if(window.M1H) M1H.addFeed(3); }catch(e){}
   const acc=Math.round(R.ok/Math.max(1,R.stat&&Object.keys(R.stat).length)*100);
   setHTML(body, `<div class="result"><div class="big">${T("今日复习完成！","Review done!")}</div><p style="margin:0">${T(`答对 ${R.ok} / ${Object.keys(R.stat).length}`,`${R.ok} of ${Object.keys(R.stat).length} correct`)}</p>
     <p style="margin:0;color:var(--muted)">${T(`连续复习 ${streak} 天`,`Review streak: ${streak} day(s)`)}${first&&!state.teacher?` · ${T("+3 椰子币","+3 coins")}`:""}</p>
