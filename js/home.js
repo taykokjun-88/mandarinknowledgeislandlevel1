@@ -154,7 +154,7 @@ function homeBody(body){
   if(note){ h.seen=1; save(); }
   setHTML(body, `${homeBarHTML()}${note}${careHTML()}
     <div class="build-bar"><div class="coinbar" title="椰子币 Coins"><span class="coin sm" aria-hidden="true"></span><b id="bCoins">${state.coins}</b>${free?'<small style="color:var(--ok);font-weight:700">免费</small>':""}</div>
-      <div class="subtabs" role="tablist">${[["shop","商店","Shop"],["mine",`我拥有的 ${nOwn()}`,"Mine"],["me","小人","Me"]].map(([k,zh,en])=>`<button type="button" class="subtab" data-ht="${k}" aria-selected="${homeTab===k}">${zh}<span class=ui-en>${en}</span></button>`).join("")}</div>
+      <div class="subtabs" role="tablist">${[["shop","商店","Shop"],["mine",`我的 ${nOwn()}`,"Mine"],["me","小人","Me"]].map(([k,zh,en])=>`<button type="button" class="subtab" data-ht="${k}" aria-selected="${homeTab===k}">${zh}<span class=ui-en>${en}</span></button>`).join("")}</div>
       <button type="button" class="peek-btn" id="bPeek" aria-pressed="${peeking}">${peeking?"继续建设":"👁 看岛"}</button></div>
     <div id="bView"></div>`);
   panel.classList.toggle("me-tab", homeTab==="me"); updateOffsetGoal();
@@ -167,7 +167,7 @@ function homeView(){ const view=document.getElementById("bView"); if(!view) retu
   if(homeTab==="shop") shopView(view); else if(homeTab==="me"&&window.avatarView) window.avatarView(view); else mineView(view);
   view.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{ homeSub=b.dataset.hs; selPlot=null; homeView(); });
   const bc=document.getElementById("bCoins"); if(bc) bc.textContent=state.coins;
-  const mt=document.querySelector('[data-ht="mine"]'); if(mt){ mt.innerHTML=`我拥有的 ${nOwn()}<span class=ui-en>Mine</span>`; rubify(mt); } }
+  const mt=document.querySelector('[data-ht="mine"]'); if(mt){ mt.innerHTML=`我的 ${nOwn()}<span class=ui-en>Mine</span>`; rubify(mt); } }
 /* --- shop: only things to buy --- */
 function shopView(view){
   const sea=homeSub==="sea", free=state.teacher;
@@ -184,9 +184,9 @@ function shopView(view){
   view.querySelectorAll("[data-buy]").forEach(el=>{ el.onclick=()=>{ const id=el.dataset.buy, it=list.find(x=>x.id===id);
       if(!itemOpen(it)){ toast(`到 ${tierLabel(it.tier)} 岛就能解锁「${sea?it.zh:it.name}」`,`Unlocks when you reach ${tierLabel(it.tier)}`); return; }
       if(!free&&state.coins<it.cost){ toast("椰子币不够","Not enough coins"); return; }
-      if(sea){ const l=state.farm[HOME_I]||(state.farm[HOME_I]=[]); if(l.length>=farmCap()){ toast("海里住满了：升级我的岛，或到「我拥有的」放生一只。","The sea is full — level up, or release one in Mine."); return; }
+      if(sea){ const l=state.farm[HOME_I]||(state.farm[HOME_I]=[]); if(l.length>=farmCap()){ toast("海里住满了：升级我的岛，或到「我的」放生一只。","The sea is full — level up, or release one in Mine."); return; }
         if(!free) state.coins-=it.cost; l.push(id); save(true); updateCoins(); syncBuildCoins(); render3DFarm(HOME_I); speak(it.zh); toast(`养了一只${it.zh}！`,`You now have a ${it.en}!`); }
-      else { const sl=buildsOf(HOME_I); const k=(selPlot!=null&&!sl[selPlot])?selPlot:nextEmptyPlot(sl); if(k<0){ toast("空地满了：升级我的岛，或到「我拥有的」拆除一件。","All plots are full — level up, or remove one in Mine."); return; } if(!placeItem(k,id)) return; selPlot=null; }
+      else { const sl=buildsOf(HOME_I); const k=(selPlot!=null&&!sl[selPlot])?selPlot:nextEmptyPlot(sl); if(k<0){ toast("空地满了：升级我的岛，或到「我的」拆除一件。","All plots are full — level up, or remove one in Mine."); return; } if(!placeItem(k,id)) return; selPlot=null; }
       homeView(); updateHomeBar(); }; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }; }); }
 /* --- mine: what I have already --- */
 function mineView(view){
