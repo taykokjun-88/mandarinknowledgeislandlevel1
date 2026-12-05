@@ -98,6 +98,13 @@ td.isl[data-s="0"]{background:var(--s0)}td.isl[data-s="1"]{background:var(--s1)}
       <div class="tablewrap"><table id="fbTbl"><thead><tr><th>时间 Time</th><th>学生 Student</th><th>类型 Type</th><th>位置与题目 Where &amp; question</th><th>留言 Comment</th><th></th></tr></thead><tbody></tbody></table></div>
       <p class="note" id="fbEmpty" hidden>现在没有待处理的反馈。<br>No open feedback.</p>
     </section>
+    <section class="card" id="attnCard">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">学习概况与需要关注的学生 <small>Overview &amp; students to check on</small></h2>
+        <div class="row"><button class="btn ghost sm" id="repCopy" type="button">复制本周简报 Copy weekly summary</button><button class="btn ghost sm" id="csvDl" type="button">下载 CSV Download CSV</button></div></div>
+      <div class="tiles" id="attnTiles" style="margin:10px 0"></div>
+      <div class="tablewrap"><table id="attnTbl"><thead><tr><th>类别 Group</th><th>人数 Count</th><th>学生 Students</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">“每日复习 / 收集词数 / 新游戏”来自游戏里新加的功能（今日 5 分钟、单词图鉴、情景对话、听音挑战、拼音打字）。学生更新游戏后才会有数据。<br>Daily review, words collected and new-game numbers come from the newer features; they fill in as students update the game.</p>
+    </section>
     <section class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">学生进度 <small>Roster</small></h2><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="idleOnly"><span id="idleLbl">只看 7 天没上线 Not seen for 7 days</span></label><input id="search" placeholder="搜索学号或昵称 Search ID or nickname" style="width:220px"></div>
       <div class="legend" style="margin:8px 0"><span>每个 Chapter 的星星 Stars per Chapter:</span><span><i style="background:var(--s0)"></i>0</span><span><i style="background:var(--s1)"></i>1</span><span><i style="background:var(--s2)"></i>2</span><span><i style="background:var(--s3)"></i>3</span><span>🔒 未解锁 locked</span></div>
@@ -148,7 +155,7 @@ async function loadRoster(){ const code=$("#cls").value, c=classes.find(x=>x.cod
   $("#ids").value=(c&&c.ids||[]).join(", "); $("#idsMsg").textContent="";
   const j=await api("tRoster",{cls:code}); if(!j.ok) return alertBox(errText(j.error)); roster=j.students; listIds=j.ids||[]; render(); }
 
-function render(){ tiles(); chart(); missTable(); table(); idsInfo(); islTable(); loadFeedback(); loadLogs(); }
+function render(){ tiles(); chart(); missTable(); attention(); table(); idsInfo(); islTable(); loadFeedback(); loadLogs(); }
 const devLabel=d=>{ const u=d||""; const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Macintosh|Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"其他 other"; const br=/Edg\//.test(u)?"Edge":/CriOS|Chrome\//.test(u)?"Chrome":/Firefox|FxiOS/.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"?"; return os+" · "+br; };
 const median=a=>{ const b=a.filter(x=>isFinite(x)).sort((x,y)=>x-y); return b.length?b[Math.floor(b.length/2)]:null; };
 const KIND_LABEL={error:"程序错误 Script error",promise:"程序错误 Promise",resource:"文件加载失败 File failed",webgl:"画面中断 Graphics lost",quality:"自动降画质 Quality lowered",perf:"性能 Performance"};
@@ -176,6 +183,32 @@ $("#fbAll").onchange=e=>{ fbShowAll=e.target.checked; loadFeedback(); };
 function missTable(){ const agg={}; roster.forEach(s=>((s.summary&&s.summary.miss)||[]).forEach(([i,l,m])=>{ const k=i+"|"+l, a=agg[k]||(agg[k]={i,l,students:0,misses:0}); a.students++; a.misses+=m; }));
   const rows=Object.values(agg).sort((a,b)=>b.students-a.students||b.misses-a.misses).slice(0,15); $("#missCard").hidden=!rows.length;
   $("#missTbl tbody").innerHTML=rows.map(r=>`<tr><td><b>${ISL[r.i]||""}</b></td><td>${esc(r.l)}</td><td>${r.students} / ${roster.length}</td><td>${r.misses}</td></tr>`).join(""); }
+
+// who needs a nudge, a weekly summary to paste into a message, and a CSV of the roster
+const sm=s=>s.summary||{};
+function groups(){ const wk=Date.now()-7*864e5, joined=new Set(roster.map(s=>String(s.sid).toUpperCase())), unreg=listIds.filter(x=>!joined.has(x));
+  const gamesOf=s=>((sm(s).islands)||[]).reduce((a,x)=>a+(x.games||0),0);
+  const nostart=roster.filter(s=>!(+s.stars>0)), stalled=roster.filter(s=>+s.stars>0 && (+s.done||0)<9 && (!s.updated||s.updated<wk)), fast=roster.filter(s=>(+s.stars||0)>=6 && gamesOf(s)<=2);
+  return {unreg, nostart, stalled, fast, wk}; }
+const names=a=>a.slice(0,40).map(s=>esc(typeof s==="string"?s:(s.nick||s.sid))).join("、")+(a.length>40?` … +${a.length-40}`:"");
+function attention(){ const n=roster.length, g=groups(), act=roster.filter(s=>s.updated>g.wk);
+  const rv=roster.filter(s=>(sm(s).rv||0)>0), avgW=rv.length?Math.round(rv.reduce((a,s)=>a+(sm(s).rv||0),0)/rv.length):0, xg=roster.filter(s=>(sm(s).xg||0)>0).length;
+  $("#attnTiles").innerHTML=[[act.length+" / "+n,"7 天内活跃 Active in 7 days"],[g.unreg.length,"名单上还没注册 Not registered yet"],[rv.length+" 人",`用过每日复习 Used daily review（平均收集 ${avgW} 词 words）`],[xg+" 人","玩过新游戏 Played the new games"]].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+  const rows=[["还没注册 Not registered",g.unreg,g.unreg.slice(0,40).map(esc).join("、")+(g.unreg.length>40?` … +${g.unreg.length-40}`:"")],["注册了但还没拿到星星 Registered, no star yet",g.nostart,names(g.nostart)],["7 天没上线、还没完成 Not seen for 7 days",g.stalled,names(g.stalled)],["很快闯关、几乎不玩游戏 Fast on quizzes, few games",g.fast,names(g.fast)]];
+  $("#attnTbl tbody").innerHTML=rows.map(([l,a,t])=>`<tr><td><b>${l}</b></td><td>${a.length}</td><td style="max-width:640px">${a.length?t:"—"}</td></tr>`).join(""); }
+function weeklyText(){ const n=roster.length, g=groups(), act=roster.filter(s=>s.updated>g.wk).length, avgS=n?(roster.reduce((a,s)=>a+(+s.stars||0),0)/n).toFixed(1):0;
+  const agg={}; roster.forEach(s=>(sm(s).miss||[]).forEach(([i,l,m])=>{ const k=i+"|"+l, a=agg[k]||(agg[k]={i,l,st:0}); a.st++; })); const top=Object.values(agg).sort((a,b)=>b.st-a.st).slice(0,5);
+  const cls=$("#cls").value, pass=ISL.map((_,i)=>roster.filter(s=>((sm(s).islands||[])[i]||{}).s>=1).length);
+  return `Mandarin 1 Knowledge Isles · ${cls} · ${new Date().toLocaleDateString("en-GB")}\n`+
+   `Registered: ${n}${listIds.length?` of ${listIds.length} on the list (${g.unreg.length} not yet)`:""}. Active in the last 7 days: ${act}. Average stars: ${avgS} / 27.\n`+
+   `Students with at least 1 star per chapter: ${ISL.map((m,i)=>m+" "+pass[i]).join(", ")}.\n`+
+   `No star yet: ${g.nostart.length}. Not seen for 7 days (unfinished): ${g.stalled.length}. Fast quiz, few games: ${g.fast.length}.\n`+
+   (top.length?`Most missed questions:\n`+top.map(t=>`- ${ISL[t.i]||""} ${t.l} (${t.st} students)`).join("\n"):"");}
+$("#repCopy").onclick=async e=>{ const b=e.currentTarget, t=weeklyText(); try{ await navigator.clipboard.writeText(t); b.textContent="已复制 Copied ✓"; }catch(err){ prompt("复制这段文字 Copy this text",t); } setTimeout(()=>b.textContent="复制本周简报 Copy weekly summary",2500); };
+$("#csvDl").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")}"`;
+  const head=["student_id","nickname","progress_pct","islands_done","stars","coins","last_update","words_collected","words_mastered","review_streak","quests_done","new_games_done"].concat(ISL.map(m=>m+"_stars"));
+  const rows=roster.map(s=>[s.sid,s.nick,s.pct,s.done,s.stars,s.coins,s.updated?new Date(s.updated).toISOString():"",sm(s).rv||0,sm(s).rm||0,sm(s).rs||0,sm(s).qd||0,sm(s).xg||0].concat(ISL.map((_,i)=>((sm(s).islands||[])[i]||{}).s||0)));
+  const blob=new Blob(["\ufeff"+[head].concat(rows).map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`${$("#cls").value||"class"}-progress.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
 const idle=s=>!s.updated || s.updated<Date.now()-7*864e5;
 const MODES=[["auto","按进度 By progress"],["open","直接开放 Open now"],["closed","🚧 维修升级中 Maintenance"]];
 function islTable(){ const c=classes.find(x=>x.code===$("#cls").value), cfg=(c&&c.islands)||ISL.map(()=>({mode:"auto",date:""}));
