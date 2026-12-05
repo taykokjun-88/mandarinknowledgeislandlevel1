@@ -96,17 +96,11 @@ const origPanel=renderPanel;
 window.renderPanel=function(){ panel.classList.toggle("home",cur===HOME_I); if(cur!==HOME_I) return origPanel.apply(this,arguments);
   panel.classList.add("tall","build-mode"); panel.classList.remove("peek"); bSel=null;
   setHTML(panel, `<div class="d-head"><button class="d-close" type="button" id="pClose" aria-label="关闭">${X_SVG}</button><div class="chip"><b>我的岛</b> My island</div><h2 class="d-title">我的岛</h2></div><div class="d-body" id="pBody"></div>`);
-  $("#pClose").onclick=closePanel; renderBuild($("#pBody")); };
+  $("#pClose").onclick=closePanel; homeBody($("#pBody")); };
 function homeBarHTML(){
   const p=prosperity(), lv=homeLevel(), next=NEED[lv], pct=next?Math.round((p-NEED[lv-1])/(next-NEED[lv-1])*100):100;
   return `<div class="homebar"><b>Lv.${lv}</b><span class="hb"><i style="width:${pct}%"></i></span><span class="hn">${next?T(`繁荣度 ${p}/${next}，再 ${next-p} 件升级`,`Prosperity ${p}/${next} — ${next-p} more to level up`):T(`繁荣度 ${p} · 已满级`,`Prosperity ${p} · max level`)}</span></div>`; }
 function updateHomeBar(){ const el=document.querySelector(".homebar"); if(el&&cur===HOME_I){ el.outerHTML=homeBarHTML(); const n=document.querySelector(".homebar"); if(n) rubify(n); } }
-const origRB=renderBuild;
-window.renderBuild=function(body){ origRB(body); if(cur!==HOME_I) return; const h=homeState();
-  let note="";
-  if(h.moved && !h.seen){ note=`<div class="explain" style="margin:0">${T("你以前在各章节岛上摆的东西，现在都搬到「我的岛」啦！","Everything you built on the chapter islands has moved to My island!")}${h.moved.r?` ${T(`放不下的 ${h.moved.r} 椰子币已经退还。`,`${h.moved.r} coins were refunded for what did not fit.`)}`:""}</div>`; h.seen=1; save(); }
-  body.insertAdjacentHTML("afterbegin", homeBarHTML()+note); };
-
 /* ---------------------------------------------------------------- care: feed, grow, name, harvest (phase 2) */
 const PETLV=[0,3,9,19,34];                        // total feed a creature needs for Lv.1 … Lv.5
 const FEED_DAY=12, dayNo=()=>Math.floor(Date.now()/864e5);
@@ -127,7 +121,7 @@ function renamePet(k, name){ const p=petOf(k); p.n=String(name||"").replace(/[\u
 function releasePet(k){
   const list=state.farm[HOME_I], keys=petKeys(), idx=keys.indexOf(k); if(idx<0) return; const id=list[idx], c=SEA.find(x=>x.id===id), ord=+k.split("#")[1];
   list.splice(idx,1); const P=pets(); let n=ord; while(P[id+"#"+(n+1)]){ P[id+"#"+n]=P[id+"#"+(n+1)]; n++; } delete P[id+"#"+n];
-  if(!state.teacher) state.coins+=Math.floor(c.cost/2); save(true); updateCoins(); syncBuildCoins(); render3DFarm(HOME_I); toast(`放走了${c.zh}${state.teacher?"":`，退回 ${Math.floor(c.cost/2)} 椰子币`}`,`Released the ${c.en}`); refreshFarmView(); }
+  if(!state.teacher) state.coins+=Math.floor(c.cost/2); save(true); updateCoins(); syncBuildCoins(); render3DFarm(HOME_I); toast(`放走了${c.zh}${state.teacher?"":`，退回 ${Math.floor(c.cost/2)} 椰子币`}`,`Released the ${c.en}`); homeView(); updateHomeBar(); }
 /* creatures grow with their level (a little bigger) and Lv.5 ones glow gold */
 const origFarm2=render3DFarm;
 window.render3DFarm=function(i){ origFarm2(i); if(i!==HOME_I) return; const o=isles[HOME_I]; if(!o||!o.fgrp) return; const keys=petKeys();
@@ -145,24 +139,82 @@ function collect(){ const n=harvestNow(); if(n<1){ toast("还没有可以收取�
 function careHTML(){ const h=harvestNow(), d=state.feedDay&&state.feedDay.d===todayStr()?state.feedDay.n:0;
   return `<div class="homeres"><span>🐟 ${T("饲料","Feed")} <b id="feedN">${state.teacher?"∞":feedN()}</b> <small>${T(`今日 ${d}/${FEED_DAY}`,`today ${d}/${FEED_DAY}`)}</small></span><button class="btn sm ${h>=1?"":"ghost"}" type="button" id="hvBtn">🥥 ${T("收取","Collect")} ${h>=1?"+"+h:""}</button></div>`; }
 function refreshCare(){ const el=document.querySelector(".homeres"); if(el&&cur===HOME_I){ el.outerHTML=careHTML(); bindCare(); const n=document.querySelector(".homeres"); if(n) rubify(n); }
-  const v=document.querySelector("#bView .pets"); if(v) renderPetsInto(v.parentElement); }
+  if(cur===HOME_I && homeTab==="mine" && homeSub==="sea") homeView(); }
 function bindCare(){ const b=document.getElementById("hvBtn"); if(b) b.onclick=collect; }
-function refreshFarmView(){ const v=document.getElementById("bView"); if(v&&buildTab==="farm") renderFarm(v, document.getElementById("pBody"), true); }
-function renderPetsInto(view){
-  const old=view.querySelector(".pets"); if(old) old.remove(); const bar=view.querySelector(".selbar"); if(!bar) return; const keys=petKeys(), list=state.farm[HOME_I]||[];
-  if(!list.length) return;
-  bar.insertAdjacentHTML("afterend", `<div class="pets"><div class="petlist">${keys.map((k,i)=>{ const id=list[i], c=SEA.find(x=>x.id===id), p=pets()[k]||{n:"",x:0,f:0}, lv=petLv(p.x), nx=PETLV[lv], pct=nx?Math.round((p.x-PETLV[lv-1])/(nx-PETLV[lv-1])*100):100, sad=p.f&&dayNo()-p.f>=3;
+
+/* ---------------------------------------------------------------- two separate menus: the shop and "what I own" */
+let homeTab=null, homeSub="decor", selPlot=null;
+const owned = id => (state.build[HOME_I]||[]).filter(x=>x===id).length;
+const ownedSea = id => (state.farm[HOME_I]||[]).filter(x=>x===id).length;
+const nOwn = () => (state.build[HOME_I]||[]).filter(Boolean).length + (state.farm[HOME_I]||[]).length;
+function homeBody(body){
+  const free=state.teacher, peeking=panel.classList.contains("peek"), h=homeState();
+  if(!homeTab) homeTab = nOwn()>0 ? "mine" : "shop";
+  const note=(h.moved && !h.seen)?`<div class="explain" style="margin:0">${T("你以前在各章节岛上摆的东西，现在都搬到「我的岛」啦！","Everything you built on the chapter islands has moved to My island!")}${h.moved.r?` ${T(`放不下的 ${h.moved.r} 椰子币已经退还。`,`${h.moved.r} coins were refunded for what did not fit.`)}`:""}</div>`:"";
+  if(note){ h.seen=1; save(); }
+  setHTML(body, `${homeBarHTML()}${note}${careHTML()}
+    <div class="build-bar"><div class="coinbar" title="椰子币 Coins"><span class="coin sm" aria-hidden="true"></span><b id="bCoins">${state.coins}</b>${free?'<small style="color:var(--ok);font-weight:700">免费</small>':""}</div>
+      <div class="subtabs" role="tablist">${[["shop","商店","Shop"],["mine",`我拥有的 ${nOwn()}`,"Mine"]].map(([k,zh,en])=>`<button type="button" class="subtab" data-ht="${k}" aria-selected="${homeTab===k}">${zh}<span class=ui-en>${en}</span></button>`).join("")}</div>
+      <button type="button" class="peek-btn" id="bPeek" aria-pressed="${peeking}">${peeking?"继续建设":"👁 看岛"}</button></div>
+    <div id="bView"></div>`);
+  body.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{ homeTab=b.dataset.ht; selPlot=null; panel.classList.remove("peek"); updateOffsetGoal(); homeBody(body); });
+  $("#bPeek").onclick=()=>{ const on=panel.classList.toggle("peek"); $("#bPeek").setAttribute("aria-pressed",String(on)); $("#bPeek").textContent=on?"继续建设":"👁 看岛"; updateOffsetGoal(); };
+  bindCare(); homeView(); }
+function subChips(){ const open=farmOpen();
+  return `<div class="subtabs two" role="tablist"><button type="button" class="subtab" data-hs="decor" aria-selected="${homeSub==="decor"}">${T("摆设","Decor")}</button><button type="button" class="subtab" data-hs="sea" aria-selected="${homeSub==="sea"}">${T("海洋生物","Sea creatures")}${open?"":" "+ICON("ic-lock")}</button></div>`; }
+function homeView(){ const view=document.getElementById("bView"); if(!view) return;
+  if(homeTab==="shop") shopView(view); else mineView(view);
+  view.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{ homeSub=b.dataset.hs; selPlot=null; homeView(); });
+  const bc=document.getElementById("bCoins"); if(bc) bc.textContent=state.coins;
+  const mt=document.querySelector('[data-ht="mine"]'); if(mt){ mt.innerHTML=`我拥有的 ${nOwn()}<span class=ui-en>Mine</span>`; rubify(mt); } }
+/* --- shop: only things to buy --- */
+function shopView(view){
+  const sea=homeSub==="sea", free=state.teacher;
+  if(sea && !farmOpen()){ const n=ISLANDS.filter((_,i)=>progressOpen(i)).length;
+    setHTML(view, `${subChips()}<div class="result"><div class="big">${ICON("ic-lock","bigico")}</div><p style="margin:0">${T(`解锁 4 座岛之后，就可以养海洋生物。现在已解锁 ${n}/4 座。`,`Unlock 4 islands to keep sea creatures. Unlocked so far: ${n}/4.`)}</p></div>`); return; }
+  const list=sea?SEA:BUILD, cats=sea?SEA_CATS:DECOR_CATS, curCat=sea?seaCat:decorCat, key=sea?"sc":"dc";
+  const slots=buildsOf(HOME_I), farm=state.farm[HOME_I]||[], full=sea?farm.length>=farmCap():slots.every(Boolean);
+  setHTML(view, `${subChips()}<div class="selbar"><span class="stxt">${sea?T(`点一下就买下并放进海里 · 已养 ${farm.length}/${farmCap()}`,`Tap to buy — it swims into your sea · ${farm.length}/${farmCap()}`):T(`点一下就买下并放到下一块空地 · 空地 ${slots.filter(x=>!x).length} 块`,`Tap to buy — it goes onto the next empty plot · ${slots.filter(x=>!x).length} free`)}</span></div>
+    ${catBar(cats, curCat, list, key)}
+    <div class="shop-scroll"><div class="shop">${list.filter(it=>curCat==="all"||it.cat===curCat).sort((a,b)=>(itemOpen(b)-itemOpen(a))||(a.tier-b.tier)).map(it=>{ const open=itemOpen(it), can=open&&(free||state.coins>=it.cost)&&!full, have=sea?ownedSea(it.id):owned(it.id), nm=sea?it.zh:it.name;
+      return `<div class="item ${can?"":"off"} ${open?"":"lockd"}" role="button" tabindex="0" data-buy="${it.id}" aria-disabled="${!can}">${sea?seaThumb(it.id):thumbOf(it.id)}<b>${nm}</b><span class="en">${it.en}</span>${have?`<span class="own">${T(`已有 ×${have}`,`own ×${have}`)}</span>`:""}${open?`<span class="price"><span class="coin sm" aria-hidden="true"></span>${it.cost}</span>`:`<span class="price lockp">${ICON("ic-lock")} ${tierLabel(it.tier)} 解锁<span class=ui-en>Unlocks at ${tierLabel(it.tier)}</span></span>`}</div>`; }).join("")}</div></div>`);
+  view.querySelectorAll("[data-"+key+"]").forEach(b=>b.onclick=()=>{ const cc=view.querySelector(".cats")?.scrollLeft||0; if(sea) seaCat=b.dataset.sc; else decorCat=b.dataset.dc; homeView(); const cs=document.querySelector("#bView .cats"); if(cs) cs.scrollLeft=cc; });
+  fillThumbs(view);
+  view.querySelectorAll("[data-buy]").forEach(el=>{ el.onclick=()=>{ const id=el.dataset.buy, it=list.find(x=>x.id===id);
+      if(!itemOpen(it)){ toast(`到 ${tierLabel(it.tier)} 岛就能解锁「${sea?it.zh:it.name}」`,`Unlocks when you reach ${tierLabel(it.tier)}`); return; }
+      if(!free&&state.coins<it.cost){ toast("椰子币不够","Not enough coins"); return; }
+      if(sea){ const l=state.farm[HOME_I]||(state.farm[HOME_I]=[]); if(l.length>=farmCap()){ toast("海里住满了：升级我的岛，或到「我拥有的」放生一只。","The sea is full — level up, or release one in Mine."); return; }
+        if(!free) state.coins-=it.cost; l.push(id); save(true); updateCoins(); syncBuildCoins(); render3DFarm(HOME_I); speak(it.zh); toast(`养了一只${it.zh}！`,`You now have a ${it.en}!`); }
+      else { const sl=buildsOf(HOME_I); const k=(selPlot!=null&&!sl[selPlot])?selPlot:nextEmptyPlot(sl); if(k<0){ toast("空地满了：升级我的岛，或到「我拥有的」拆除一件。","All plots are full — level up, or remove one in Mine."); return; } if(!placeItem(k,id)) return; selPlot=null; }
+      homeView(); updateHomeBar(); }; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }; }); }
+/* --- mine: what I have already --- */
+function mineView(view){
+  const sea=homeSub==="sea";
+  if(sea){ const list=state.farm[HOME_I]||[];
+    setHTML(view, `${subChips()}<div class="selbar"><span class="stxt">${T(`我的海洋生物 ${list.length}/${farmCap()} · 喂饲料让它们长大`,`My sea creatures ${list.length}/${farmCap()} — feed them to help them grow`)}</span></div>${list.length?`<div class="petgrid">${petCardsHTML()}</div>`:`<div class="result"><p style="margin:0">${T("海里还没有生物，去「商店」看看吧。","No creatures yet — visit the Shop.")}</p><div class="row" style="justify-content:center"><button class="btn" type="button" id="goShop">${T("去商店","Go to Shop")}</button></div></div>`}`);
+    const gs2=document.getElementById("goShop"); if(gs2) gs2.onclick=()=>{ homeTab="shop"; homeSub="sea"; homeBody(document.getElementById("pBody")); };
+    const g=view.querySelector(".petgrid"); if(g){ bindPets(g); fillThumbs(g); rubify(g); } return; }
+  const slots=buildsOf(HOME_I), free=state.teacher;
+  const plotHTML=slots.map((id,k)=>{ const it=id&&BUILD.find(x=>x.id===id), sel=selPlot===k;
+    return `<button class="pcard ${it?"on":""} ${sel?"sel":""}" type="button" data-plot="${k}" aria-pressed="${sel}"><span class="pno">${k+1}</span>${it?`<span class="prm" data-rmplot="${k}" role="button" tabindex="0" title="拆除 Remove" aria-label="拆除 ${k+1} 号">×</span>${thumbOf(id)}<b>${it.name}</b>`:'<span class="ph">＋ 空地<span class=ui-en>Empty</span></span>'}</button>`; }).join("");
+  const it0=selPlot!=null&&slots[selPlot]&&BUILD.find(x=>x.id===slots[selPlot]);
+  const bar=it0?T(`已选 ${selPlot+1} 号（${it0.name}）· 点另一块空地可移动或交换`,`Plot ${selPlot+1} (${it0.en}) selected — tap another plot to move or swap`):selPlot!=null?T(`已选 ${selPlot+1} 号空地 · 到「商店」买的东西会先放这里`,`Empty plot ${selPlot+1} — the next thing you buy goes here`):T(`摆设 ${slots.filter(Boolean).length}/${slots.length} · 点一块地可以选中，再点另一块可以移动或交换`,`Decor ${slots.filter(Boolean).length}/${slots.length} — tap a plot, then another to move or swap`);
+  setHTML(view, `${subChips()}<div class="plot-grid" aria-label="空地 Plots">${plotHTML}</div><div class="selbar"><span class="stxt">${bar}</span>${it0?`<button class="btn ghost" type="button" id="rmSel">拆除${free?"":` +${Math.floor(it0.cost/2)}`}</button>`:`<button class="btn ghost" type="button" id="goShop2">${T("去商店","Shop")}</button>`}</div>`);
+  fillThumbs(view);
+  view.querySelectorAll("[data-rmplot]").forEach(el=>el.addEventListener("click",e=>{ e.stopPropagation(); const k=+el.dataset.rmplot; removePlot(k); selPlot=k; homeView(); updateHomeBar(); }));
+  view.querySelectorAll("[data-plot]").forEach(el=>el.addEventListener("click",()=>{ const k=+el.dataset.plot;
+    if(selPlot!=null&&selPlot!==k&&slots[selPlot]){ moveItem(selPlot,k); selPlot=k; } else selPlot=(selPlot===k)?null:k; homeView(); }));
+  const rm=document.getElementById("rmSel"); if(rm) rm.onclick=()=>{ const k=selPlot; removePlot(k); selPlot=k; homeView(); updateHomeBar(); };
+  const gb=document.getElementById("goShop2"); if(gb) gb.onclick=()=>{ homeTab="shop"; homeBody(document.getElementById("pBody")); }; }
+function petCardsHTML(){ const keys=petKeys(), list=state.farm[HOME_I]||[];
+  return keys.map((k,i)=>{ const id=list[i], c=SEA.find(x=>x.id===id), p=pets()[k]||{n:"",x:0,f:0}, lv=petLv(p.x), nx=PETLV[lv], pct=nx?Math.round((p.x-PETLV[lv-1])/(nx-PETLV[lv-1])*100):100, sad=p.f&&dayNo()-p.f>=3;
     return `<div class="pet ${sad?"sad":""}" data-k="${esc(k)}"><div class="ptop">${seaThumb(id)}<div class="pn"><b data-nopy>${esc(p.n||c.zh)}</b><small>${esc(c.zh)} · Lv.${lv}${lv>=5?" ✨":""}</small></div></div>
-      <div class="px"><i style="width:${pct}%"></i></div><div class="pbtn"><button class="btn sm" type="button" data-feed="${esc(k)}">🐟 ${T("喂","Feed")}</button><button class="btn sm ghost" type="button" data-name="${esc(k)}" aria-label="取名">✎</button><button class="btn sm ghost" type="button" data-rel="${esc(k)}" aria-label="放生">×</button></div>${sad?`<small class="miss">💭 ${T("想你了","Misses you")}</small>`:""}</div>`; }).join("")}</div></div>`);
-  const root=view.querySelector(".pets"); rubify(root); fillThumbs(root);
+      <div class="px"><i style="width:${pct}%"></i></div><div class="pbtn"><button class="btn sm" type="button" data-feed="${esc(k)}">🐟 ${T("喂","Feed")}</button><button class="btn sm ghost" type="button" data-name="${esc(k)}" aria-label="取名">✎</button><button class="btn sm ghost" type="button" data-rel="${esc(k)}" aria-label="放生">×</button></div>${sad?`<small class="miss">💭 ${T("想你了","Misses you")}</small>`:""}</div>`; }).join(""); }
+function bindPets(root){
   root.querySelectorAll("[data-feed]").forEach(b=>b.onclick=()=>feedPet(b.dataset.feed));
   root.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>{ const k=b.dataset.name, card=b.closest(".pet"), p=petOf(k); const pn=card.querySelector(".pn");
     pn.innerHTML=`<input class="petin" maxlength="12" value="${esc(p.n)}" placeholder="取个名字" aria-label="名字" data-nopy>`; const inp=pn.querySelector("input"); inp.focus(); const done=()=>renamePet(k, inp.value); inp.onblur=done; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } }; });
   let armed=null; root.querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{ if(armed!==b){ armed=b; b.textContent="确定？"; setTimeout(()=>{ if(armed===b){ armed=null; b.textContent="×"; } },2500); return; } releasePet(b.dataset.rel); }); }
-const origRF=renderFarm;
-window.renderFarm=function(view, body, keep){ origRF(view, body, keep); if(cur===HOME_I) renderPetsInto(view); };
-const origRB2=renderBuild;
-window.renderBuild=function(body){ origRB2(body); if(cur!==HOME_I) return; const bar=body.querySelector(".homebar"); if(bar) bar.insertAdjacentHTML("afterend", careHTML()); bindCare(); const r=body.querySelector(".homeres"); if(r) rubify(r); };
 /* the first harvest clock, and a welcome-back gift after a few days away */
 const origOpen=window.openHome;
 window.openHome=function(){ if(!state.hv) { state.hv=Date.now(); save(); }
@@ -185,7 +237,8 @@ const css=document.createElement("style"); css.textContent=`
 .drawer.home .pcard{min-height:50px}
 .homeres{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;flex:none}
 .homeres small{color:var(--muted)}
-.pets{flex:none}.petlist{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.petgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.petgrid .pet{width:auto}
+.item .own{font-size:11px;color:var(--ok);font-weight:700}.subtabs.two{flex:none}
 .pet{flex:none;width:150px;border:1.5px solid var(--line);border-radius:12px;padding:6px;background:var(--panel);display:flex;flex-direction:column;gap:4px}
 .pet.sad{border-style:dashed}.pet .ptop{display:flex;gap:6px;align-items:center;min-width:0}.pet .thumb{width:38px;height:38px;flex:none}
 .pet .pn{min-width:0;display:flex;flex-direction:column}.pet .pn b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pet .pn small{color:var(--muted);font-size:11.5px}
