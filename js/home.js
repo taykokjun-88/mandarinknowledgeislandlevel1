@@ -154,16 +154,17 @@ function homeBody(body){
   if(note){ h.seen=1; save(); }
   setHTML(body, `${homeBarHTML()}${note}${careHTML()}
     <div class="build-bar"><div class="coinbar" title="椰子币 Coins"><span class="coin sm" aria-hidden="true"></span><b id="bCoins">${state.coins}</b>${free?'<small style="color:var(--ok);font-weight:700">免费</small>':""}</div>
-      <div class="subtabs" role="tablist">${[["shop","商店","Shop"],["mine",`我拥有的 ${nOwn()}`,"Mine"]].map(([k,zh,en])=>`<button type="button" class="subtab" data-ht="${k}" aria-selected="${homeTab===k}">${zh}<span class=ui-en>${en}</span></button>`).join("")}</div>
+      <div class="subtabs" role="tablist">${[["shop","商店","Shop"],["mine",`我拥有的 ${nOwn()}`,"Mine"],["me","小人","Me"]].map(([k,zh,en])=>`<button type="button" class="subtab" data-ht="${k}" aria-selected="${homeTab===k}">${zh}<span class=ui-en>${en}</span></button>`).join("")}</div>
       <button type="button" class="peek-btn" id="bPeek" aria-pressed="${peeking}">${peeking?"继续建设":"👁 看岛"}</button></div>
     <div id="bView"></div>`);
+  panel.classList.toggle("me-tab", homeTab==="me"); updateOffsetGoal();
   body.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{ homeTab=b.dataset.ht; selPlot=null; panel.classList.remove("peek"); updateOffsetGoal(); homeBody(body); });
   $("#bPeek").onclick=()=>{ const on=panel.classList.toggle("peek"); $("#bPeek").setAttribute("aria-pressed",String(on)); $("#bPeek").textContent=on?"继续建设":"👁 看岛"; updateOffsetGoal(); };
   bindCare(); homeView(); }
 function subChips(){ const open=farmOpen();
   return `<div class="subtabs two" role="tablist"><button type="button" class="subtab" data-hs="decor" aria-selected="${homeSub==="decor"}">${T("摆设","Decor")}</button><button type="button" class="subtab" data-hs="sea" aria-selected="${homeSub==="sea"}">${T("海洋生物","Sea creatures")}${open?"":" "+ICON("ic-lock")}</button></div>`; }
 function homeView(){ const view=document.getElementById("bView"); if(!view) return;
-  if(homeTab==="shop") shopView(view); else mineView(view);
+  if(homeTab==="shop") shopView(view); else if(homeTab==="me"&&window.avatarView) window.avatarView(view); else mineView(view);
   view.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{ homeSub=b.dataset.hs; selPlot=null; homeView(); });
   const bc=document.getElementById("bCoins"); if(bc) bc.textContent=state.coins;
   const mt=document.querySelector('[data-ht="mine"]'); if(mt){ mt.innerHTML=`我拥有的 ${nOwn()}<span class=ui-en>Mine</span>`; rubify(mt); } }
@@ -224,11 +225,15 @@ window.openHome=function(){ if(!state.hv) { state.hv=Date.now(); save(); }
 { const g=window.gameDone; window.gameDone=function(){ const r=g.apply(this,arguments); try{ addFeed(1); }catch(e){} return r; };
   const q=window.renderResult; window.renderResult=function(){ const r=q.apply(this,arguments); try{ if(quiz&&!quiz.review&&quiz.score/quiz.qs.length>=.6) addFeed(2); }catch(e){} return r; };
   const pc=window.progressSummary; if(typeof pc==="function") window.progressSummary=function(){ const r=pc.apply(this,arguments); try{ r.hl=homeLevel(); r.hp=prosperity(); r.pl=Object.values(pets()).reduce((m,p)=>Math.max(m,petLv(p.x)),0); }catch(e){} return r; }; }
-window.M1H={addFeed, feedPet, collect, harvestNow, petKeys, petLv, homeLevel};
+const origClose=window.closePanel;
+window.closePanel=function(){ origClose.apply(this,arguments); panel.classList.remove("build-mode","home","peek","me-tab"); };
+window.M1H={tab:()=>homeTab, addFeed, feedPet, collect, harvestNow, petKeys, petLv, homeLevel};
 
 /* ---------------------------------------------------------------- styles */
 const css=document.createElement("style"); css.textContent=`
 .lbl-home{background:linear-gradient(135deg,#fff4d6,#ffe0a8)!important;border-color:#c98a1b!important}
+.drawer.build-mode[hidden],.drawer.home[hidden]{display:none!important}
+@media (max-width:720px),(max-width:1100px) and (orientation:portrait){ .drawer.home.me-tab{height:min(47vh,390px)!important} .drawer.home.me-tab .homebar,.drawer.home.me-tab .homeres{display:none} }
 .homebar{display:flex;align-items:center;gap:8px;font-size:13px;flex:none}
 .homebar b{background:var(--red);color:var(--red-ink);border-radius:999px;padding:2px 10px}
 .homebar .hb{flex:1;min-width:40px;height:8px;border-radius:6px;background:var(--panel-2);overflow:hidden}.homebar .hb i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#e07a1f)}

@@ -1003,7 +1003,7 @@ function cardMat(kind){ if(cardMats[kind]) return cardMats[kind];
 /* ---- island life: seagulls circling over the sea and butterflies over the flowers (animated sprite frames) ---- */
 const life={gulls:[], flies:[]};
 function addWalkers(){ const rr=rng(91);
-  isles.forEach((o,i)=>{ const g=kidSprite(KIDS[(i+1)%KIDS.length], 2.1, "walk"), k=g.userData.kid; o.group.add(g);
+  isles.forEach((o,i)=>{ if(i===HOME_I) return; const g=kidSprite(KIDS[(i+1)%KIDS.length], 2.1, "walk"), k=g.userData.kid; o.group.add(g);
     const a=rr()*6.28, d=o.r*.5; Object.assign(k,{o, x:Math.cos(a)*d, z:Math.sin(a)*d, tx:null, tz:null, speed:1.15+rr()*.3, pause:1+rr()*2, heading:0}); }); }
 // a random spot on the grass: away from the shore, the centre landmark and (mostly) the build plots
 function wanderTarget(k){ const o=k.o; for(let n=0;n<30;n++){ const a=Math.random()*6.283, e=islandEdge(o.sh,a), d=o.r*.28+Math.random()*(e*.66-o.r*.28), x=Math.cos(a)*d, z=Math.sin(a)*d;
@@ -3740,5 +3740,6 @@ welcome();
 
 <script src="js/features.js"></script>
 <script src="js/home.js"></script>
+<script src="js/avatar.js"></script>
 </body>
 </html>
