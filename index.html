@@ -606,6 +606,7 @@ window.dispatchEvent(new Event("three-ready"));
 
 /* ============================== state ============================== */
 const KEY = "m1-knowledge-isles-v1";
+const HOME_I = 9;   // "my island": the player's own big island (index 9 in isles[]; it is not one of the nine chapters)
 const freshState = () => ({stars:{}, teacher:false, nick:"", py:true, en:true, coins:0, quiz:{}, games:{}, build:{}, farm:{}, consent:{}, last:null});
 let state = (()=>{ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && s.stars) return Object.assign(freshState(), s); }catch(e){} return freshState(); })();
 const save = urgent=>{ state.updatedAt=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} if(typeof scheduleSync==="function") scheduleSync(urgent===true); };
@@ -621,7 +622,7 @@ function isleBlock(i){ const c=ISLE_CFG[i]||{}; if(c.mode==="closed") return {ki
 // mist covers islands not reached yet; an island under maintenance shows its construction sign instead
 const mistGoal = i => (voyage && voyage.to===i && voyage.t<voyage.T*.5) ? 1 : ((isUnlocked(i) || (!state.teacher && (isleBlock(i)||{}).kind==="maint")) ? 0 : 1);
 const dateZh=d=>{ const [y,m,dd]=d.split("-").map(Number); return `${m}月${dd}日`; };
-const isUnlocked = i => state.teacher || (!isleBlock(i) && ((ISLE_CFG[i]||{}).mode==="open" || progressOpen(i)));
+const isUnlocked = i => i===HOME_I || state.teacher || (!isleBlock(i) && ((ISLE_CFG[i]||{}).mode==="open" || progressOpen(i)));
 
 
 /* ============================== helpers ============================== */
@@ -700,6 +701,7 @@ let skyRT=null, skyCam=null, renderer, scene, camera, controls, ocean, sun, hemi
 const ISL_K=1.3, POS_K=1.7;
 ISLANDS.forEach(d=>{ d.pos=[d.pos[0]*POS_K, d.pos[1]*POS_K]; d.r=(d.r||10.5)*ISL_K; });
 const CENTER = {x:-6*POS_K, z:-2*POS_K};
+const HOME = {no:"H", name:"我的岛", py:"Wǒ de Dǎo", en:"My Island", pos:[-27,90], r:27, grass:0x7fc45a, lm:"home"};   // already in world units
 const isles = [];            // per island: {group, clouds, cloudK, anim:[], r, shape}
 let routeDots = [];
 const seaBoats = [];
@@ -949,7 +951,7 @@ function geoLOD(){ const K=geoK(); if(K>=1 || geoLOD.done) return; geoLOD.done=t
   wrap("CircleGeometry", a=>{ a[1]=sc(a[1],32,8); return a; });
   wrap("IcosahedronGeometry", a=>{ if((a[1]||0)>=2) a[1]=a[1]-1; return a; }); }
 function buildTerrain(sh, tint){
-  const S=sh.r*2.9, N=HIGH()?110:perfLite?44:60, g=new THREE.PlaneGeometry(S,S,N,N); g.rotateX(-Math.PI/2);
+  const S=sh.r*2.9, N=Math.round((HIGH()?110:perfLite?44:60)*Math.sqrt(Math.max(1,sh.r/14))), g=new THREE.PlaneGeometry(S,S,N,N); g.rotateX(-Math.PI/2);
   const p=g.attributes.position, col=new Float32Array(p.count*3), c=new THREE.Color();
   const G1=new THREE.Color(tint).offsetHSL(0,.06,-.03), G2=new THREE.Color(0x3fb53a), SAND=new THREE.Color(0xf7dd9c), WET=new THREE.Color(0xd8b878), DEEP=new THREE.Color(0x6fb9a4);
   for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i), h=terrainH(sh,x,z); p.setY(i,h);
@@ -1122,8 +1124,9 @@ function buildIsland(d, i){
   const hi=HIGH();
   const plots=SLOT_ANG.map(a=>[Math.cos(a)*r*.72, Math.sin(a)*r*.72]);   // keep the build plots clear
   const offRoad = d.lm==="bus" ? (x,z)=>Math.abs(Math.hypot(x,z)-r*ROAD_R)<ROAD_W+.9 : null;
-  scatterCards(g, sh, "grass", hi?240:130, .42, .9, [.45,.9], rr, plots, offRoad);
-  scatterCards(g, sh, "flowers", hi?46:26, .4, .88, [.5,.8], rr, plots, offRoad);
+  const kk=Math.max(1,r/13.65), kk2=kk*kk*.8;
+  scatterCards(g, sh, "grass", Math.round((hi?240:130)*Math.max(1,kk2)), .42, .9, [.45,.9], rr, plots, offRoad);
+  scatterCards(g, sh, "flowers", Math.round((hi?46:26)*Math.max(1,kk2)), .4, .88, [.5,.8], rr, plots, offRoad);
   const A=[]; const lm=LM[d.lm](A,r,sh); lm.position.y=2.2; lm.scale.setScalar(1.15); g.add(lm);
   // soft clouds over locked islands
   // magic mist over locked islands: hand-painted sprites that drift apart and fade when the island unlocks
@@ -1151,7 +1154,7 @@ function refreshRoute(){ routeDots.forEach(({m,seg})=>{ const on=starsOf(seg)>=1
 /* ---------- stylized water: waves, depth tint near islands, shore foam, sun glints ---------- */
 function makeWater(){
   const seg=HIGH()?180:perfLite?70:90, geo=new THREE.PlaneGeometry(2000,2000,seg,seg); geo.rotateX(-Math.PI/2);
-  const isl=ISLANDS.map(d=>new THREE.Vector3(d.pos[0], d.pos[1], (d.r||10.5)*1.08));
+  const isl=ISLANDS.concat([HOME]).map(d=>new THREE.Vector3(d.pos[0], d.pos[1], (d.r||10.5)*1.08));
   const mat=new THREE.ShaderMaterial({ fog:true, lights:false, transparent:true, depthWrite:false,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uTime:{value:0}, uSun:{value:new THREE.Vector3(0,1,0)}, uSunCol:{value:new THREE.Color(0xfff0d0)},
@@ -1347,7 +1350,7 @@ function initScene(){
   pmrem=new THREE.PMREMGenerator(renderer);
   ocean=makeWater(); scene.add(ocean);
   { const fl=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000), new THREE.MeshStandardMaterial({color:0x6fb9a4, roughness:1})); fl.rotation.x=-Math.PI/2; fl.position.y=-3.0; fl.receiveShadow=true; scene.add(fl); }
-  ISLANDS.forEach(buildIsland); buildRoute(); refreshRoute();
+  ISLANDS.forEach(buildIsland); if(typeof buildHome==="function") buildHome(); buildRoute(); refreshRoute();
   // perahu traffic + high drifting clouds
   [[-12,30,6,.16,NY.lantern,C.gold],[20,-2,5,-.2,C.gold,NY.shutter],[-28,-12,5,.18,NY.shutter,NY.lantern],[30,52,9,.1,NY.lantern,NY.shutter]].map(([cx,cz,R,...o])=>[cx*POS_K,cz*POS_K,R*1.4,...o]).forEach(([cx,cz,R,sp,a,b])=>{ const bt=perahu(a,b); bt.scale.setScalar(1.35); scene.add(bt);
     seaBoats.push(t=>{ const ang=t*sp; bt.position.set(cx+Math.cos(ang)*R,.25+Math.sin(t*1.5+cx)*.15,cz+Math.sin(ang)*R); bt.rotation.y=-ang+(sp>0?Math.PI:0); bt.rotation.z=Math.sin(t*1.2+cz)*.06; }); });
@@ -1414,9 +1417,9 @@ function aspect(){ return innerWidth/Math.max(1,innerHeight); }
 function setOverview(instant){
   const a=aspect(), fov=camera.fov*Math.PI/180, hf=2*Math.atan(Math.tan(fov/2)*a);
   let dir, half;
-  if(a<1){ dir=new THREE.Vector3(1,1.15,.25).normalize(); half=60*POS_K; } else { dir=new THREE.Vector3(0,.78,1).normalize(); half=90*POS_K; }
+  if(a<1){ dir=new THREE.Vector3(1,1.15,.25).normalize(); half=72*POS_K; } else { dir=new THREE.Vector3(0,.78,1).normalize(); half=96*POS_K; }
   const dist=Math.min(760, Math.max(half/Math.tan(hf/2), (a<1?66:44)*POS_K/Math.tan(fov/2)));
-  const tgt=new THREE.Vector3(CENTER.x,0,CENTER.z), pos=tgt.clone().add(dir.multiplyScalar(dist));
+  const tgt=new THREE.Vector3(CENTER.x+(HOME.pos[0]-CENTER.x)*.3,0,CENTER.z+(HOME.pos[1]-CENTER.z)*.3), pos=tgt.clone().add(dir.multiplyScalar(dist));   // the frame also takes in My island
   go(pos,tgt,instant?0:1100);
 }
 function focusIsland(i){ const d=ISLANDS[i], a=aspect(); const tgt=new THREE.Vector3(d.pos[0],6.5,d.pos[1]); const f=(a<.8?1.5:1.05)*ISL_K*1.15; const pos=tgt.clone().add(new THREE.Vector3(12*f,18*f,30*f)); go(pos,tgt,1100); }
@@ -1623,6 +1626,7 @@ const BACK=`<button class="back" type="button" id="gBack">‹ 返回游戏列表
 
 function stopGame(){ if(typeof arClose==="function" && document.getElementById("arStage") && !document.getElementById("arStage").hidden) arClose(); if(typeof stopMedia==="function") stopMedia(); if(gs && gs.timers) gs.timers.forEach(clearInterval); if(writer){ try{ writer.cancelQuiz(); }catch(e){} writer=null; } }
 function openIsland(i, mode){
+  if(i===HOME_I || mode==="build"){ if(typeof openHome==="function") openHome(); return; }
   const blk=state.teacher?null:isleBlock(i);
   if(blk){ toast(blk.kind==="maint"?`「${ISLANDS[i].name}」维修升级中，请稍后再来。`:`「${ISLANDS[i].name}」将于 ${dateZh(blk.date)} 开放。`, blk.kind==="maint"?"This island is under maintenance — come back later.":`This island opens on ${blk.date}.`); if(scene) focusIsland(i); return; }
   if(!isUnlocked(i)){ toast(`先在 ${ISLANDS[i-1].no}「${ISLANDS[i-1].name}」闯关拿到至少 1 颗星，才能登上这座岛。`, `Get at least 1 star on ${ISLANDS[i-1].no} first to land here.`); if(scene) focusIsland(i); return; }
@@ -1652,12 +1656,12 @@ function renderPanel(){
        <button class="tab" role="tab" data-t="explore" aria-selected="${tab==="explore"}" type="button"><img class="tbi" src="assets/sprites/ui/tb-explore.webp" alt="" aria-hidden="true" draggable="false">探索<span class=ui-en data-b>Explore</span></button>
        <button class="tab" role="tab" data-t="quiz" aria-selected="${tab==="quiz"}" type="button"><img class="tbi" src="assets/sprites/ui/tb-quiz.webp" alt="" aria-hidden="true" draggable="false">闯关<span class=ui-en>Quiz</span> <span class="lbl-stars" style="display:flex">${stars3(st)}</span></button>
        <button class="tab" role="tab" data-t="games" aria-selected="${tab==="games"}" type="button"><img class="tbi" src="assets/sprites/ui/tb-games.webp" alt="" aria-hidden="true" draggable="false">游戏<span class=ui-en>Games</span> <small>${gamesDone(cur)}/4</small></button>
-       <button class="tab" role="tab" data-t="build" aria-selected="${tab==="build"}" type="button"><img class="tbi" src="assets/sprites/ui/tb-build.webp" alt="" aria-hidden="true" draggable="false">建设<span class=ui-en data-b>Build</span></button>
+       <button class="tab" role="tab" data-t="home" type="button">🏝 我的岛<span class=ui-en data-b>My island</span></button>
    </div></div>
    <div class="d-body" id="pBody"></div>`);
   $("#pClose").onclick=closePanel;
   { const tb=panel.querySelector(".tabbar"); if(tb) panel.style.setProperty("--tabbar-h", tb.offsetHeight+"px"); }
-  panel.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ stopGame(); tab=b.dataset.t; quiz=null; game=null; gs=null; setLast(tab); renderPanel(); });
+  panel.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ if(b.dataset.t==="home"){ openHome(); return; } stopGame(); tab=b.dataset.t; quiz=null; game=null; gs=null; setLast(tab); renderPanel(); });
   const body=$("#pBody");
   if(tab==="explore") setHTML(body, exploreHTML(d));
   else if(tab==="quiz") renderQuiz(body);
@@ -1917,7 +1921,7 @@ function renderGames(body){
     const g=state.games[cur]||{};
     const status=id=> id==="sw" ? `${(g.sw||[]).length}/8 字 chars` : g[id] ? (id==="mm"&&g.mmBest?`最快 ${g.mmBest} 秒 best ${g.mmBest}s`: id==="wm"&&g.wmBest?`最高 ${g.wmBest} 分 best ${g.wmBest}`:"已完成 Done") : "未完成 Not done";
     const done=id=> id==="sw" ? (g.sw||[]).length>=8 : !!g[id];
-    setHTML(body, `<p class="notice">每个游戏第一次完成 +15 椰子币，再玩一次 +2。椰子币可以在「建设」里建设你的南洋岛。<span class=ui-en data-b>First finish +15 coins, replays +2. Spend coins in Build.</span></p>
+    setHTML(body, `<p class="notice">每个游戏第一次完成 +15 椰子币，再玩一次 +2。椰子币可以在「我的岛」里建设你自己的南洋岛。<span class=ui-en data-b>First finish +15 coins, replays +2. Spend coins in Build.</span></p>
       <div class="gcards">${GAMES.map(x=>`<button class="gcard ${done(x.id)?"done":""}" type="button" data-g="${x.id}">${COVER({sb:"blocks",mm:"memory",wm:"whack",sw:"strokes"}[x.id]||x.cv)}<b>${x.name}</b><span class="en">${x.en}</span><span class="ds">${x.desc}<span class=ui-en data-b>${x.descEn}</span></span><span class="st">${done(x.id)?"✓ ":""}${status(x.id)}</span></button>`).join("")}</div>
       <h3 class="spot-h" style="margin:4px 0 0">声音与动作<span class=ui-en>Voice &amp; motion</span> <span class="en">需要麦克风或摄像头 · needs mic or camera · 首次完成 +20</span></h3>
       <div class="gcards">${GAMES2.map(x=>{ const c=(state.consent||{})[x.need], dn=!!g[x.id]; return `<button class="gcard ${dn?"done":""} ${c===false?"skipped":""}" type="button" data-g="${x.id}">${COVER({tone:"surf",read:"read",gest:"grab"}[x.id])}<b>${x.need==="cam"?"📷":"🎤"} ${x.name}</b><span class="en">${x.en}</span><span class="ds">${x.desc}<span class=ui-en data-b>${x.descEn}</span></span>${x.beta?`<span class="ds" style="color:#b45309;font-weight:700">⚠ ${x.beta}<span class=ui-en data-b>${x.betaEn}</span></span>`:""}<span class="st">${dn?"✓ 已完成 Done":c===false?"已跳过 Skipped":"未完成 Not done"}</span></button>`; }).join("")}</div>`);
@@ -2944,6 +2948,7 @@ const SEA = [
   {id:"dugong",   cat:"big",   tier:8, zh:"儒艮",   en:"dugong",      cost:25}
 ];
 const FARM_MAX=10;
+const farmCap = () => typeof homeFarmCap==="function" ? homeFarmCap() : FARM_MAX;
 const farmOpen = () => state.teacher || ISLANDS.filter((_,i)=>progressOpen(i)).length>=4;
 function farmOf(i){ return state.farm[i] || (state.farm[i]=[]); }
 
@@ -3332,15 +3337,15 @@ function renderDecor(view, body, keepScroll){
     </button>`; }).join("");
   let barHTML="";
   if(bSel&&bSel.kind==="shop"){ const it=BUILD.find(x=>x.id===bSel.id);
-    barHTML=`<span class="stxt">已选「<b>${it.name}</b>」· 点上方 1–6 号空地放下<span class=ui-en>Tap a plot (1–6) above to place</span></span><button class="btn ghost" type="button" id="clrSel">取消</button>`; }
+    barHTML=`<span class="stxt">已选「<b>${it.name}</b>」· 点上方空地放下<span class=ui-en>Tap a plot above to place</span></span><button class="btn ghost" type="button" id="clrSel">取消</button>`; }
   else if(bSel&&bSel.kind==="plot"){ const id=slots[bSel.k], it=id&&BUILD.find(x=>x.id===id);
     barHTML=it
       ? `<span class="stxt">已选 <b>${bSel.k+1} 号</b>（${it.name}）· 点其他空地互换，或点下方物品替换<span class=ui-en>Tap another plot to swap, or tap an item to replace</span></span><button class="btn ghost" type="button" id="rmSel">拆除${free?"":` +${Math.floor(it.cost/2)}`}</button>`
       : `<span class="stxt">已选 <b>${bSel.k+1} 号空地</b> · 点下方物品直接放入（也可拖拽）<span class=ui-en>Tap any item below to place on plot ${bSel.k+1}, or drag</span></span>`; }
-  else { barHTML=`<span class="stxt">6 块空地已满 · 点上方空地可互换、替换或拆除<span class=ui-en>All 6 plots full — tap a plot to swap, replace or remove</span></span>`; }
+  else { barHTML=`<span class="stxt">${slots.length} 块空地已满 · 点上方空地可互换、替换或拆除<span class=ui-en>All ${slots.length} plots full — tap a plot to swap, replace or remove</span></span>`; }
   const selPlotOld=bSel&&bSel.kind==="plot"&&slots[bSel.k]?BUILD.find(x=>x.id===slots[bSel.k]):null;
   const budget=state.coins+(selPlotOld?Math.floor(selPlotOld.cost/2):0);
-  setHTML(view, `<div class="plot-grid ${bSel&&bSel.kind==="shop"?"picking":""}" aria-label="1–6 号空地 Plots 1–6">${plotHTML}</div>
+  setHTML(view, `<div class="plot-grid ${bSel&&bSel.kind==="shop"?"picking":""}" aria-label="空地 Plots">${plotHTML}</div>
     <div class="selbar" id="selBar">${barHTML}</div>
     ${catBar(DECOR_CATS, decorCat, BUILD, "dc")}
     <div class="shop-scroll"><div class="shop">${BUILD.filter(it=>decorCat==="all"||it.cat===decorCat).sort((a,b)=>(itemOpen(b)-itemOpen(a))||(a.tier-b.tier)).map(it=>{ const open=itemOpen(it), can=open&&(free||budget>=it.cost), sel=bSel&&bSel.kind==="shop"&&bSel.id===it.id;
@@ -3404,15 +3409,15 @@ function renderFarm(view, body, keepScroll){
   const prevShop=keepScroll?(view.querySelector(".shop-scroll")?.scrollTop||0):0;
   const list=farmOf(cur), free=state.teacher;
   const counts={}; list.forEach(id=>counts[id]=(counts[id]||0)+1);
-  setHTML(view, `<div class="selbar"><span class="stxt">我的海洋 <b>${list.length}/${FARM_MAX}</b> · 点生物名字听读音，点下方购买<span class=ui-en>My sea ${list.length}/${FARM_MAX} — tap name to hear, tap below to buy</span></span></div>
+  setHTML(view, `<div class="selbar"><span class="stxt">我的海洋 <b>${list.length}/${farmCap()}</b> · 点生物名字听读音，点下方购买<span class=ui-en>My sea ${list.length}/${farmCap()} — tap name to hear, tap below to buy</span></span></div>
     <div class="mysea">${list.length?Object.keys(counts).map(id=>{ const c=SEA.find(x=>x.id===id); return `<span class="seachip"><button type="button" class="say" data-say="${c.zh}">${c.zh}</button><span class="en">${c.en} ×${counts[id]}</span><button type="button" class="rmc" data-rm="${id}" aria-label="放走一只 ${c.en}">－</button></span>`; }).join(""):'<span class="sw-msg">还没有养海洋生物，点下方购买。<span class=ui-en>No sea creatures yet — tap below to buy.</span></span>'}</div>
     ${catBar(SEA_CATS, seaCat, SEA, "sc")}
-    <div class="shop-scroll"><div class="shop">${SEA.filter(c=>seaCat==="all"||c.cat===seaCat).sort((a,b)=>(itemOpen(b)-itemOpen(a))||(a.tier-b.tier)).map(c=>{ const open=itemOpen(c), can=open&&(free||state.coins>=c.cost)&&list.length<FARM_MAX;
+    <div class="shop-scroll"><div class="shop">${SEA.filter(c=>seaCat==="all"||c.cat===seaCat).sort((a,b)=>(itemOpen(b)-itemOpen(a))||(a.tier-b.tier)).map(c=>{ const open=itemOpen(c), can=open&&(free||state.coins>=c.cost)&&list.length<farmCap();
       return `<button class="item ${open?"":"lockd"}" type="button" data-sea="${c.id}" ${can?"":"disabled"}>${seaThumb(c.id)}<b>${c.zh}</b><span class="en">${c.en}</span>${open?`<span class="price"><span class="coin sm" aria-hidden="true"></span>${c.cost}</span>`:`<span class="price lockp">${ICON("ic-lock")} ${tierLabel(c.tier)} 解锁<span class=ui-en>Unlocks at ${tierLabel(c.tier)}</span></span>`}</button>`; }).join("")}</div></div>`);
   if(keepScroll){ const sc=view.querySelector(".shop-scroll"); if(sc) sc.scrollTop=prevShop; }
   view.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{ seaCat=b.dataset.sc; renderFarm(view, body, false); });
   fillThumbs(view);
-  view.querySelectorAll("[data-sea]").forEach(b=>b.onclick=()=>{ const c=SEA.find(x=>x.id===b.dataset.sea); if(list.length>=FARM_MAX || !itemOpen(c)) return; if(!free){ if(state.coins<c.cost) return; state.coins-=c.cost; }
+  view.querySelectorAll("[data-sea]").forEach(b=>b.onclick=()=>{ const c=SEA.find(x=>x.id===b.dataset.sea); if(list.length>=farmCap() || !itemOpen(c)) return; if(!free){ if(state.coins<c.cost) return; state.coins-=c.cost; }
     list.push(c.id); save(); updateCoins(); syncBuildCoins(); render3DFarm(cur); speak(c.zh); toast(`养了一只${c.zh}！`, `You now have a ${c.en}!`); renderFarm(view, body, true); });
   view.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.rm, j=list.lastIndexOf(id); if(j<0) return; list.splice(j,1); const c=SEA.find(x=>x.id===id); if(!free) state.coins+=Math.floor(c.cost/2); save(); updateCoins(); syncBuildCoins(); render3DFarm(cur); toast(`放走了一只${c.zh}`, `Released a ${c.en}`); renderFarm(view, body, true); });
 }
@@ -3468,7 +3473,7 @@ function fbQuizCtx(){ const q=quiz&&quiz.qs&&quiz.qs[quiz.k]; if(!q) return null
   if(q.t==="mc"||q.t==="tf") ans=String(q.a); else if(q.t==="order"){ ans=q.toks.join("")+(q.end||""); text+=" "+q.toks.join(" / "); } else if(q.t==="match") ans=q.pairs.map(x=>x[0]+" = "+x[1]).join("; ");
   if(q.au) text+=" (listening: "+q.au+")"; if(q.t==="mc"&&q.opts) text+=" ["+q.opts.join(" | ")+"]";
   return {where:isl.no+" · 闯关 quiz"+(quiz&&quiz.review?" (review)":""), q:text, ans}; }
-function fbWhere(){ const t={explore:"探索 explore",quiz:"闯关 quiz",games:"游戏 games",build:"建设 build"}[tab]||tab; return cur>=0?`${ISLANDS[cur].no} · ${t}${game?" · "+game:""}`:"主页 home"; }
+function fbWhere(){ const t={explore:"探索 explore",quiz:"闯关 quiz",games:"游戏 games",build:"建设 build"}[tab]||tab; return cur>=0?(ISLANDS[cur]?`${ISLANDS[cur].no} · ${t}${game?" · "+game:""}`:"我的岛 home island"):"主页 home"; }
 function openFeedback(ctx){
   let m=$("#fbModal"); if(!m){ m=document.createElement("div"); m.id="fbModal"; m.className="fbm"; m.hidden=true; document.body.appendChild(m); m.addEventListener("click",e=>{ if(e.target===m) closeFeedback(); }); }
   ctx=ctx||{where:fbWhere()}; let type=ctx.q?"answer":"bug";
@@ -3734,5 +3739,6 @@ welcome();
 
 
 <script src="js/features.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
