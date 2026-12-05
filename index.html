@@ -629,7 +629,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // 犀鸟 the hornbill mascot: 0 idle · 1 cheer · 2 wave · 3 think · 4 encourage · 5 proud
 const MASCOT=(pose,cls="")=>`<img class="mascot ${cls}" src="assets/sprites/mascot/hornbill-${pose}.webp" alt="" aria-hidden="true" draggable="false">`;
-const COVER=n=>`<img class="cov" src="assets/sprites/ui/cover-${n}.webp" alt="" aria-hidden="true" draggable="false" loading="lazy">`;
+const COVER=n=>n&&String(n).startsWith("e:")?`<div class="ecov" aria-hidden="true">${String(n).slice(2)}</div>`:`<img class="cov" src="assets/sprites/ui/cover-${n}.webp" alt="" aria-hidden="true" draggable="false" loading="lazy">`;
 const TBI=n=>`<img class="tbi" src="assets/sprites/ui/tb-${n}.webp" alt="" aria-hidden="true" draggable="false">`;
 // hand-painted interface icons (assets/sprites/ic-*.webp, cat-*.webp)
 const ICON = (n, cls="ico") => `<img class="${cls}" src="assets/sprites/${n}.webp" alt="" aria-hidden="true" draggable="false">`;
@@ -1917,13 +1917,13 @@ function renderGames(body){
     const status=id=> id==="sw" ? `${(g.sw||[]).length}/8 字 chars` : g[id] ? (id==="mm"&&g.mmBest?`最快 ${g.mmBest} 秒 best ${g.mmBest}s`: id==="wm"&&g.wmBest?`最高 ${g.wmBest} 分 best ${g.wmBest}`:"已完成 Done") : "未完成 Not done";
     const done=id=> id==="sw" ? (g.sw||[]).length>=8 : !!g[id];
     setHTML(body, `<p class="notice">每个游戏第一次完成 +15 椰子币，再玩一次 +2。椰子币可以在「建设」里建设你的南洋岛。<span class=ui-en data-b>First finish +15 coins, replays +2. Spend coins in Build.</span></p>
-      <div class="gcards">${GAMES.map(x=>`<button class="gcard ${done(x.id)?"done":""}" type="button" data-g="${x.id}">${COVER({sb:"blocks",mm:"memory",wm:"whack",sw:"strokes"}[x.id])}<b>${x.name}</b><span class="en">${x.en}</span><span class="ds">${x.desc}<span class=ui-en data-b>${x.descEn}</span></span><span class="st">${done(x.id)?"✓ ":""}${status(x.id)}</span></button>`).join("")}</div>
+      <div class="gcards">${GAMES.map(x=>`<button class="gcard ${done(x.id)?"done":""}" type="button" data-g="${x.id}">${COVER({sb:"blocks",mm:"memory",wm:"whack",sw:"strokes"}[x.id]||x.cv)}<b>${x.name}</b><span class="en">${x.en}</span><span class="ds">${x.desc}<span class=ui-en data-b>${x.descEn}</span></span><span class="st">${done(x.id)?"✓ ":""}${status(x.id)}</span></button>`).join("")}</div>
       <h3 class="spot-h" style="margin:4px 0 0">声音与动作<span class=ui-en>Voice &amp; motion</span> <span class="en">需要麦克风或摄像头 · needs mic or camera · 首次完成 +20</span></h3>
       <div class="gcards">${GAMES2.map(x=>{ const c=(state.consent||{})[x.need], dn=!!g[x.id]; return `<button class="gcard ${dn?"done":""} ${c===false?"skipped":""}" type="button" data-g="${x.id}">${COVER({tone:"surf",read:"read",gest:"grab"}[x.id])}<b>${x.need==="cam"?"📷":"🎤"} ${x.name}</b><span class="en">${x.en}</span><span class="ds">${x.desc}<span class=ui-en data-b>${x.descEn}</span></span>${x.beta?`<span class="ds" style="color:#b45309;font-weight:700">⚠ ${x.beta}<span class=ui-en data-b>${x.betaEn}</span></span>`:""}<span class="st">${dn?"✓ 已完成 Done":c===false?"已跳过 Skipped":"未完成 Not done"}</span></button>`; }).join("")}</div>`);
     body.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ game=b.dataset.g; setLast("games"); renderGames(body); });
     return;
   }
-  ({sb:sbStart, mm:mmStart, wm:wmStart, sw:swStart, tone:toneStart, read:readStart, gest:gestStart})[game](body);
+  ({sb:sbStart, mm:mmStart, wm:wmStart, sw:swStart, tone:toneStart, read:readStart, gest:gestStart, ...(window.XG||{})})[game](body);
 }
 function bindBack(body){ const b=$("#gBack"); if(b) b.onclick=()=>{ stopGame(); game=null; gs=null; renderGames(body); refreshTabs(); }; }
 
@@ -3732,5 +3732,6 @@ welcome();
 </script>
 
 
+<script src="js/features.js"></script>
 </body>
 </html>
