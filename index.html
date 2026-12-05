@@ -663,6 +663,7 @@ function speechRate(text){
 let ttsFails=0, ttsTok=0;
 function speak(text){
   if(!text || !String(text).trim()) return;
+  { const clip=window.AUDIO_CLIPS&&window.AUDIO_CLIPS[String(text).trim()]; if(clip && typeof playClip==="function"){ try{ if(playClip(clip,text)) return; }catch(e){} } }   // a recorded / pre-generated clip for this exact text, if one exists
   if(!hasTTS){ toast("这个浏览器不支持朗读，请看拼音。"); return; }
   const tok=++ttsTok, clean=text.replace(/——/g,"，");
   const run=(attempt)=>{
