@@ -6,8 +6,8 @@
 (()=>{
 const T = (zh,en) => `${zh}<span class=ui-en>${en}</span>`;
 const SKINS=[0xfde0c8,0xf5cba7,0xe3b08a,0xc68642,0xa86e3a,0x8a5a36];
-const HAIRC=[0x1b1b1b,0x4a2c1a,0x8b5a2b,0xd9a441,0xb3261e,0x3b5bdb,0xe56fa8,0xdddddd];
-const HAIRS=[["short","短发","Short"],["long","长发","Long"],["bun","丸子头","Bun"],["curly","卷发","Curly"],["pony","马尾","Ponytail"],["bald","光头","No hair"]];
+const HAIRC=[0x1b1b1b,0x4a2c1a,0x8b5a2b,0xd9a441,0xb3261e,0x3b5bdb,0xe56fa8,0xdddddd,0x7c3aed,0x2fb7a8,0xf0d98a,0xff8a3d];
+const HAIRS=[["short","短发","Short"],["long","长发","Long"],["bun","丸子头","Bun"],["curly","卷发","Curly"],["pony","马尾","Ponytail"],["bald","光头","No hair"],["bob","波波头","Bob"],["twin","双马尾","Twin tails"],["braid","麻花辫","Braid"],["spiky","刺猬头","Spiky"],["afro","爆炸头","Afro puff"]];
 const COLORS=[["红色","red",0xd62828],["橙色","orange",0xf08a24],["黄色","yellow",0xf7d117],["绿色","green",0x2f9e44],["蓝色","blue",0x1d4ed8],["紫色","purple",0x7c3aed],["粉红色","pink",0xf783ac],["棕色","brown",0x8b5a2b],["白色","white",0xf4f4f4],["米色","cream",0xf1e6c8],["灰色","grey",0x868e96],["黑色","black",0x2a2a2a]];
 /* outfits: need = a word that unlocks it, or n = how many words collected; bt = the second piece (for "我穿一件…的…和一条…的…")  */
 const OUTFITS=[
@@ -30,9 +30,9 @@ const OUTFITS=[
   {g:"中华",one:true,id:"qipao",   zh:"旗袍",     en:"Qipao",         mw:"件", need:"旗袍"},
   {g:"中华",id:"tang",    zh:"唐装",     en:"Tang suit",     mw:"件", need:"唐装", bt:["条","裤子","trousers"]},
   {g:"中华",one:true,id:"hanfu",   zh:"汉服",     en:"Hanfu",         mw:"件", n:75, bt:["条","裙子","skirt"]}];
-const ACCS=[["songkok","宋谷帽","Songkok","顶"],["tudung","短头巾","Tudung",""],["hijab","长头巾","Hijab",""],["nonla","越南斗笠","Nón lá","顶"],["salakot","菲律宾斗笠","Salakot","顶"],["blangkon","蜡染帽","Blangkon","顶"],["guapi","瓜皮帽","Chinese cap","顶"],["cap","帽子","Cap","顶"],["strawhat","草帽","Straw hat","顶"],["glasses","眼镜","Glasses","副"],["flower","小花","Flower",""]];
-const HEADW=["songkok","tudung","hijab","nonla","salakot","blangkon","guapi","cap","strawhat"], HCOL=["tudung","hijab","nonla","salakot","guapi","cap"];
-const BAGS=[["","没有","None"],["书包","书包","Backpack"],["斜挎包","斜挎包","Shoulder bag"],["竹篮","竹篮","Rattan basket"]], BAGC=[0x3b6fd4,0xc0141d,0x8b5a2b];
+const ACCS=[["songkok","宋谷帽","Songkok","顶"],["tudung","短头巾","Tudung",""],["hijab","长头巾","Hijab",""],["nonla","越南斗笠","Nón lá","顶"],["salakot","菲律宾斗笠","Salakot","顶"],["blangkon","蜡染帽","Blangkon","顶"],["guapi","瓜皮帽","Chinese cap","顶"],["cap","帽子","Cap","顶"],["strawhat","草帽","Straw hat","顶"],["glasses","眼镜","Glasses","副"],["flower","小花","Flower",""],["bow","蝴蝶结","Bow","个"],["hband","发带","Headband","条"],["necklace","项链","Necklace","条"],["scarf","围巾","Scarf","条"],["watch","手表","Watch","块"],["bracelet","手链","Bracelet","条"]];
+const HEADW=["songkok","tudung","hijab","nonla","salakot","blangkon","guapi","cap","strawhat"], HCOL=["tudung","hijab","nonla","salakot","guapi","cap","bow","hband","scarf","necklace","bracelet"];
+const BAGS=[["","没有","None"],["书包","书包","Backpack"],["斜挎包","斜挎包","Shoulder bag"],["竹篮","竹篮","Rattan basket"],["手提包","手提包","Handbag"],["腰包","腰包","Waist bag"],["小熊书包","小熊书包","Bear backpack"]], BAGC=[0x3b6fd4,0xc0141d,0x8b5a2b,0xf783ac,0x2f9e44,0xb5793c];
 const outfitOf = id => OUTFITS.find(o=>o.id===id)||OUTFITS[0];
 const nWords=()=>Object.keys(state.srs||{}).length;
 function unlocked(o){ if(state.teacher) return true; if(o.n) return nWords()>=o.n; if(!o.need) return true; const w=M1X.allWords().find(x=>x.zh===o.need); return !!(w&&state.srs&&state.srs[w.k]); }
@@ -52,7 +52,7 @@ const lathe=(pts,c,zs=1,n=28,x=0,y=0,z=0)=>{ const m=new THREE.Mesh(new THREE.La
 const shell=(rx,ry,rz,t0,t1,p0,p1,c,x=0,y=0,z=0,ws=30,hs=16)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(1,ws,hs,p0,p1-p0,t0,t1-t0),mat(c,true)); m.scale.set(rx,ry,rz); return place3(m,x,y,z); };
 const PI=Math.PI;
 const DEF={bd:0,sk:2,fc:0,es:0,ec:0,bw:0,fk:0,fw:0,hs:0,hc:0,ou:"tee",ob:"",oc:4,oc2:-1,shc:-1,sht:0,ahc:-1,em:0,bag:0,bgc:-1,ac:[],nm:""};
-const EYEC=[0x3a2a24,0x1d4ed8,0x2f9e44,0x7c3aed,0x9a6330], SHOES=[["自动","Auto"],["运动鞋","Sneakers"],["靴子","Boots"],["凉鞋","Sandals"]];
+const EYEC=[0x3a2a24,0x1d4ed8,0x2f9e44,0x7c3aed,0x9a6330], SHOES=[["自动","Auto"],["运动鞋","Sneakers"],["靴子","Boots"],["凉鞋","Sandals"],["平底鞋","Flats"],["人字拖","Flip-flops"],["皮鞋","Leather shoes"],["雨靴","Rain boots"]];
 const spec = () => Object.assign({}, DEF, state.avatar||{});
 /* body silhouettes [radius, height above the hip line]: a soft egg */
 const PROF=[ [[0,-.03],[.1,-.03],[.15,.03],[.162,.12],[.15,.21],[.115,.285],[.06,.31]],
@@ -213,8 +213,13 @@ function buildAvatar(sp){
     const K=new THREE.Group(); K.position.y=-.11; H.add(K);
     K.add(seg(.056,.05,.1,skin)); if(pants&&pantsKind!=="short") K.add(wide?seg(.1,.095,.098,pants):seg(.064,.058,.098,pants)); if(wide) K.add(cyl(.097,.097,.014,gold,0,-.09,0,16));
     const st=sp.sht||0;
-    if(st===3){ K.add(ell(.058,.034,.088,skin,0,-.09,.026,14,10)); K.add(ell(.064,.01,.094,shoe,0,-.122,.026,14,6)); K.add(bx(.12,.012,.016,shoe,0,-.07,.03)); K.add(bx(.01,.04,.05,shoe,.0,-.08,-.03)); }
-    else { if(st===2){ K.add(seg(.062,.058,.062,shoe,14)); K.children[K.children.length-1].position.y=-.034; } K.add(ell(.066,.044,.092,shoe,0,-.086,.026,16,12));
+    const own=sp.shc>=0&&sp.shc<COLORS.length, shx=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex();
+    if(st===4){ const sc=own?shoe:0x2a2a2a; K.add(ell(.064,.04,.09,sc,0,-.088,.026,16,12)); K.add(bx(.12,.012,.016,sc,0,-.07,.04)); K.add(ell(.012,.012,.01,0xf4f4f4,s*.0,-.07,.05,6,5)); }
+    else if(st===5){ const sc=own?shoe:0x2f9e44; K.add(ell(.064,.012,.094,sc,0,-.12,.026,16,6)); K.add(bx(.012,.012,.07,0xf4f4f4,.022,-.108,.07)); K.add(bx(.012,.012,.07,0xf4f4f4,-.022,-.108,.07)); K.add(ell(.012,.016,.012,0xf4f4f4,0,-.11,.1,6,5)); }
+    else if(st===6){ const sc=own?shoe:0x2a2a2a; K.add(ell(.064,.04,.092,sc,0,-.088,.028,16,12)); K.add(bx(.07,.016,.02,shx(sc,1.3),0,-.065,.07)); K.add(bx(.07,.02,.03,0x1a1a1a,0,-.118,-.045)); }
+    else if(st===7){ const sc=own?shoe:0xf7d117; K.add(seg(.066,.063,.098,sc,16)); K.add(cyl(.068,.068,.014,shx(sc,.8),0,-.006,0,16)); K.add(ell(.068,.044,.094,sc,0,-.086,.026,16,12)); K.add(ell(.06,.012,.086,0x2a2a2a,0,-.123,.028,12,6)); }
+    else if(st===3){ K.add(ell(.058,.034,.088,skin,0,-.09,.026,14,10)); K.add(ell(.064,.01,.094,shoe,0,-.122,.026,14,6)); K.add(bx(.12,.012,.016,shoe,0,-.07,.03)); K.add(bx(.01,.04,.05,shoe,.0,-.08,-.03)); }
+    else if(st<4){ if(st===2){ K.add(seg(.062,.058,.062,shoe,14)); K.children[K.children.length-1].position.y=-.034; } K.add(ell(.066,.044,.092,shoe,0,-.086,.026,16,12));
       if(st===1||(st===0&&["tee","school","sport","hoodie"].includes(ob.id))){ K.add(ell(.058,.012,.082,0xf1f1f1,0,-.123,.028,12,6)); if(st===1) K.add(ell(.05,.03,.04,0xf4f4f4,0,-.1,.074,10,8)); } }
     body.add(H); legs.push(H); knees.push(K); });
   /* hips, trousers, garment */
@@ -310,6 +315,11 @@ function buildAvatar(sp){
     const fr=ell(.19,.05,.085,hair,girl?-.02:.0,.14,.15,16,8); fr.rotation.set(-.55,0,girl?.2:.12); head.add(fr);
     [-1,1].forEach(s=>{ const l=ell(.03,girl?.09:.055,.05,hair,s*(hx-.004),girl?-.06:-.02,.08,10,8); l.rotation.x=-.1; head.add(l); });
     if(hairy==="long"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.215,.24,.34,26,1,true,PI*.3,PI*1.4),mat(hair,true)); c.position.set(0,-.12,-.03); head.add(c); head.add(shell(hx+A+.006,.12,hz+A+.006,.5*PI,PI,PI*.62,PI*2.38,hair,0,-.12,-.03)); }
+    if(hairy==="bob"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.222,.238,.17,26,1,true,PI*.25,PI*1.5),mat(hair,true)); c.position.set(0,-.06,-.02); head.add(c); head.add(shell(hx+A+.004,.1,hz+A+.004,.5*PI,PI,PI*.62,PI*2.38,hair,0,-.06,-.02)); }
+    if(hairy==="twin"){ [-1,1].forEach(q=>{ const t=seg(.055,.02,.3,hair,12); t.position.set(q*.22,.06,-.04); t.rotation.z=q*.25; head.add(t); head.add(ell(.05,.05,.05,0xff6b8b,q*.2,.1,-.04,10,8)); head.add(ell(.04,.04,.04,hair,q*.25,-.24,-.04,10,8)); }); }
+    if(hairy==="braid"){ head.add(ell(.11,.08,.08,hair,0,.1,-.15,12,8)); for(let k=0;k<5;k++){ head.add(ell(.05,.05,.05,hair,(k%2?.012:-.012),.0-k*.07,-.2-k*.012,10,8)); } head.add(ell(.035,.035,.035,0xff6b8b,0,-.34,-.26,8,6)); }
+    if(hairy==="spiky") for(let k=0;k<9;k++){ const a=k/9*PI*2, r=.13+.04*(k%2), cn=new THREE.Mesh(new THREE.ConeGeometry(.052,.17,8),mat(hair)); cn.position.set(Math.cos(a)*r,.22+.02*(k%2),Math.sin(a)*r*.9-.02); cn.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); head.add(cn); }
+    if(hairy==="afro"){ head.add(ell(.31,.27,.27,hair,0,.14,-.07,22,16)); }
     if(hairy==="bun"){ head.add(ell(.095,.09,.095,hair,0,.225,-.05,18,14)); head.add(cyl(.062,.066,.02,0xff6b8b,0,.17,-.05,14)); }
     if(hairy==="pony"){ const p=seg(.06,.022,.3,hair,12); p.position.set(0,.08,-.23); p.rotation.x=-.6; head.add(p); head.add(ell(.04,.04,.04,0xff6b8b,0,.095,-.22,10,8)); head.add(ell(.1,.07,.07,hair,0,.2,-.08,14,10)); }
     if(hairy==="curly") for(let k=0;k<16;k++){ const a=k/16*PI*2+(k%2?.2:0), ph=k%3; if(ph<2&&Math.abs(Math.atan2(Math.sin(a-PI/2),Math.cos(a-PI/2)))<.8) continue; const r=.2+(k%2)*.02; head.add(ell(.085,.085,.085,hair,Math.cos(a)*r*(1+ph*.04),.06+ph*.075,Math.sin(a)*r*1.02-.01,12,10)); }
@@ -331,11 +341,21 @@ function buildAvatar(sp){
     else if(a==="cap"){ const hc2=HC||0xc0141d; head.add(shell(hx+.022,hy+.022,hz+.022,0,.46*PI,0,2*PI,hc2)); const br=ell(.14,.012,.11,hc2,0,.075,.22,18,6); br.rotation.x=.1; head.add(br); head.add(ell(.025,.025,.02,0xf4f4f4,0,.21,0,8,6)); }
     else if(a==="glasses"){ [-1,1].forEach(s=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.058,.0065,8,24),M(0x1b1b1b)); t.position.set(s*.08,-.02,.205); t.rotation.y=s*.3; head.add(t); head.add(bx(.006,.006,.17,0x1b1b1b,s*.222,-.02,.11)); }); head.add(bx(.03,.006,.006,0x1b1b1b,0,-.005,.222)); }
     else if(a==="strawhat"){ head.add(cyl(.38,.38,.014,0xe6c36a,0,.13,0,32)); head.add(cyl(.16,.18,.13,0xe6c36a,0,.2,0,24)); head.add(cyl(.183,.183,.028,0xc0141d,0,.14,0,24)); }
+    else if(a==="bow"){ const bc3=HC||0xff6b8b, f=new THREE.Group(); f.position.set(.15,.15,.12); f.rotation.set(-.3,.7,0); [-1,1].forEach(q=>f.add(ell(.06,.04,.018,bc3,q*.058,0,0,12,8))); f.add(ell(.02,.02,.02,sh(bc3,.8),0,0,.004,8,6)); head.add(f); }
+    else if(a==="hband"){ const tb=new THREE.Mesh(new THREE.TorusGeometry(.246,.015,8,36),M(HC||0xc0141d)); tb.rotation.x=PI/2-.28; tb.position.set(0,.115,-.015); tb.scale.set(1,.94,1); head.add(tb); }
     else if(a==="flower"){ const f=new THREE.Group(); f.position.set(-.16,.14,.12); f.rotation.set(-.2,-.8,0); f.add(ell(.026,.026,.018,0xffd34d,0,0,.01,10,8)); for(let k=0;k<6;k++){ const q=k/6*PI*2; f.add(ell(.027,.027,.011,0xff7aa5,Math.cos(q)*.04,Math.sin(q)*.04,0,10,8)); } head.add(f); } });
   if(sp.bag){ const bc2=(sp.bgc>=0&&sp.bgc<COLORS.length)?COLORS[sp.bgc][2]:BAGC[sp.bag-1], B=new THREE.Group(); chest.add(B);
-    if(sp.bag===1){ B.add(ell(.15,.19,.075,bc2,0,.0,-.2,16,12)); B.add(ell(.1,.07,.04,bc2,0,-.06,-.27,12,8)); B.add(bx(.018,.02,.17,0xf1f1f1,0,.15,-.2)); [-1,1].forEach(q=>{ const st=bx(.028,.3,.016,bc2,q*.1,.0,.13); st.rotation.z=0; B.add(st); B.add(bx(.028,.016,.4,bc2,q*.1,.17,-.03)); }); }
+    if(sp.bag===1){ B.add(ell(.15,.19,.075,bc2,0,.0,-.2,16,12)); B.add(ell(.1,.07,.04,bc2,0,-.06,-.27,12,8)); B.add(bx(.018,.02,.17,0xf1f1f1,0,.15,-.2)); [-1,1].forEach(q=>{ const st=bx(.028,.2,.016,bc2,q*.1,.08,.13); B.add(st); B.add(bx(.028,.016,.4,bc2,q*.1,.17,-.03)); }); }
     else if(sp.bag===2){ const st=bx(.022,.5,.012,bc2,0,.0,0); st.rotation.z=.9; st.position.set(.0,.04,.2); B.add(st); const st2=bx(.022,.5,.012,bc2,0,.0,0); st2.rotation.z=.9; st2.position.set(.0,.04,-.2); B.add(st2); B.add(ell(.09,.075,.045,bc2,-.19,-.1,.04,14,10)); B.add(ell(.092,.03,.048,0xe8b923,-.19,-.07,.04,14,6)); }
+    else if(sp.bag===4){ const E=elbows[1], hb=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,6,16),M(sh(bc2,.7))); hb.position.set(0,-.17,0);  E.add(hb); E.add(bx(.075,.1,.05,bc2,0,-.25,0)); E.add(bx(.077,.014,.052,0xe8b923,0,-.2,0)); }
+    else if(sp.bag===5){ const r=sample(P0,.02)+.014; B.add(cyl(r,r,.026,0x2a2a2a,0,.02,0,24,true)); B.add(ell(.075,.05,.04,bc2,0,.025,r,14,10)); B.add(bx(.14,.01,.02,0xf4f4f4,0,.045,r+.01)); }
+    else if(sp.bag===6){ B.add(ell(.15,.19,.08,bc2,0,.0,-.2,16,12)); B.add(ell(.06,.06,.04,bc2,-.09,.19,-.2,10,8)); B.add(ell(.06,.06,.04,bc2,.09,.19,-.2,10,8)); B.add(ell(.04,.04,.02,sh(bc2,1.3),-.09,.19,-.235,8,6)); B.add(ell(.04,.04,.02,sh(bc2,1.3),.09,.19,-.235,8,6)); B.add(ell(.07,.05,.03,sh(bc2,1.3),0,-.03,-.27,10,8)); [-1,1].forEach(q=>{ B.add(bx(.028,.2,.016,bc2,q*.1,.08,.13)); B.add(bx(.028,.016,.4,bc2,q*.1,.17,-.03)); }); }
     else { const bk=seg(.13,.1,.26,bc2,16); bk.position.set(0,.12,-.24); B.add(bk); const rim=new THREE.Mesh(new THREE.TorusGeometry(.13,.013,6,20),M(0x6b4423)); rim.rotation.x=Math.PI/2; rim.position.set(0,.12,-.24); B.add(rim); [-1,1].forEach(q=>{ B.add(bx(.016,.016,.34,0x6b4423,q*.1,.17,-.05)); }); } }
+  { const ac=sp.ac||[], HCc=(sp.ahc>=0&&sp.ahc<COLORS.length)?COLORS[sp.ahc][2]:0;
+    if(ac.includes("watch")){ const E=elbows[1]; E.add(cyl(.0495,.0495,.026,0x2a2a2a,0,-.088,0,16,true)); E.add(cyl(.052,.052,.012,0xe8b923,0,-.088,0,16,true)); E.add(ell(.026,.01,.026,0xf4f4f4,0,-.088,.052,12,6)); E.children[E.children.length-1].rotation.x=PI/2; }
+    if(ac.includes("bracelet")){ const E=elbows[0]; [0xff6b8b,0xf7d117,0x3b6fd4,0x2f9e44].forEach((c,k)=>E.add(cyl(.0495,.0495,.012,HCc||c,0,-.07-k*.0135,0,16,true))); }
+    if(ac.includes("necklace")){ const n=new THREE.Mesh(new THREE.TorusGeometry(.096,.008,8,28),M(0xe8b923)); n.rotation.x=PI/2; n.position.set(0,.292,.012); chest.add(n); chest.add(ell(.022,.028,.014,HCc||0xc0141d,0,.252,.1,10,8)); }
+    if(ac.includes("scarf")){ const sc2=HCc||0xc0141d, n=new THREE.Mesh(new THREE.TorusGeometry(.088,.026,10,28),M(sc2)); n.rotation.x=PI/2; n.position.set(0,.29,.01); chest.add(n); const t1=bx(.05,.15,.016,sc2,.045,.2,.095); t1.rotation.z=.1; chest.add(t1); chest.add(bx(.05,.012,.018,sh(sc2,.7),.045,.13,.096)); } }
   g.userData.parts={legs,knees,arms,elbows,head,body,chest};
   g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=false; } });
   finalize(g);
@@ -426,7 +446,7 @@ window.avatarView=function(view){
   else if(cat==="acc"){ const cur3=(sp.ac||[]), hw=HEADW.find(h=>cur3.includes(h)), cs=(on,attr,c)=>c<0?`<button type="button" class="avsw ${on?"on":""}" ${attr} style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#ddd 4px,#ddd 8px)" aria-label="默认"></button>`:sw(COLORS[c][2],on,attr);
     const ab=([id,zh,en])=>`<button type="button" class="avopt ${cur3.includes(id)?"on":""}" data-ac="${id}"><b>${zh}</b><small>${en}</small></button>`;
     opts=gp("头饰","Head")+`<div class="avrow">${opt(!hw,'data-ac="none"',"没有","None")}${ACCS.filter(a=>HEADW.includes(a[0])).map(ab).join("")}</div>`
-      +(hw&&HCOL.includes(hw)?`<div class="avrow" style="margin-top:6px">${cs((sp.ahc==null||sp.ahc<0),'data-ahc="-1"',-1)}${COLORS.map((c,i)=>cs(sp.ahc===i,`data-ahc="${i}"`,i)).join("")}</div>`:"")
+      +(cur3.some(a=>HCOL.includes(a))?`<div class="avrow" style="margin-top:6px">${cs((sp.ahc==null||sp.ahc<0),'data-ahc="-1"',-1)}${COLORS.map((c,i)=>cs(sp.ahc===i,`data-ahc="${i}"`,i)).join("")}</div>`:"")
       +gp("脸与发饰","Face")+`<div class="avrow">${ACCS.filter(a=>!HEADW.includes(a[0])).map(ab).join("")}</div>`
       +gp("背包","Bag")+`<div class="avrow">${BAGS.map(([id,zh,en],i)=>opt((sp.bag||0)===i,`data-bag="${i}"`,zh,en)).join("")}</div>`
       +((sp.bag||0)?`<div class="avrow" style="margin-top:6px">${cs((sp.bgc==null||sp.bgc<0),'data-bgc="-1"',-1)}${COLORS.map((c,i)=>cs(sp.bgc===i,`data-bgc="${i}"`,i)).join("")}</div>`:""); }
