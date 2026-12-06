@@ -233,7 +233,7 @@ window.M1H={tab:()=>homeTab, addFeed, feedPet, collect, harvestNow, petKeys, pet
 const css=document.createElement("style"); css.textContent=`
 .lbl-home{background:linear-gradient(135deg,#fff4d6,#ffe0a8)!important;border-color:#c98a1b!important}
 .drawer.build-mode[hidden],.drawer.home[hidden]{display:none!important}
-@media (max-width:720px),(max-width:1100px) and (orientation:portrait){ .drawer.home.me-tab{height:min(47vh,390px)!important} .drawer.home.me-tab .homebar,.drawer.home.me-tab .homeres{display:none} }
+@media (max-width:720px),(max-width:1100px) and (orientation:portrait){ .drawer.home.me-tab{height:min(54vh,450px)!important} .drawer.home.me-tab .homebar,.drawer.home.me-tab .homeres{display:none} }
 .homebar{display:flex;align-items:center;gap:8px;font-size:13px;flex:none}
 .homebar b{background:var(--red);color:var(--red-ink);border-radius:999px;padding:2px 10px}
 .homebar .hb{flex:1;min-width:40px;height:8px;border-radius:6px;background:var(--panel-2);overflow:hidden}.homebar .hb i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#e07a1f)}
