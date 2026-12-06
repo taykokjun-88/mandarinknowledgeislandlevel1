@@ -9,7 +9,13 @@ const T = (zh,en) => `${zh}<span class=ui-en>${en}</span>`;
 const NEED=[0,5,10,16,22,30,38,46];          // prosperity (items + creatures) needed for Lv.1 … Lv.8
 const MAXSLOT=24, MAXSEA=24;
 function homeState(){ const h=state.home||(state.home={v:1,b:8,cb:8,ml:1}); return h; }
-function prosperity(){ return (state.build[HOME_I]||[]).filter(Boolean).length + (state.farm[HOME_I]||[]).length; }
+/* decoration upgrades: state.dup[k] = {l: level 1-3, s: coins spent}, indexed like the plots, so it must be swapped/cleared together with them */
+const dup=k=>{ const a=state.dup||(state.dup=[]); return a[k]||null; };
+const dlv=k=>{ const u=dup(k); return u?Math.min(3,Math.max(1,u.l|0)):1; };
+const dsetU=(k,u)=>{ const a=state.dup||(state.dup=[]); a[k]=u; };
+const HMUL=[0,1,1.5,2.2];
+const upCost=(it,lv)=>lv>=3?0:Math.max(lv===1?20:40,Math.round(it.cost*(lv===1?.8:1.6)));
+function prosperity(){ return (state.build[HOME_I]||[]).filter(Boolean).length + (state.farm[HOME_I]||[]).length + (state.dup||[]).filter((u,k)=>u&&u.l>=3&&(state.build[HOME_I]||[])[k]).length; }
 function levelOf(p){ let lv=1; NEED.forEach((n,k)=>{ if(p>=n) lv=k+1; }); return lv; }
 function homeLevel(){ const h=homeState(); return Math.max(h.ml||1, levelOf(prosperity())); }
 const slotCount = () => { const lv=homeLevel(), h=homeState(); return Math.min(MAXSLOT, h.b + 2*(lv-1) + (lv>=8?2:0)); };
@@ -21,6 +27,17 @@ const SLOTP=[[.62,.15],[.62,.93],[.62,1.72],[.62,2.5],[.62,3.29],[.62,4.07],[.62
   [.84,.55],[.84,1.6],[.84,2.65],[.84,3.7],[.84,4.75],[.84,5.8],
   [.50,1.3],[.50,2.9],[.50,4.5],[.50,6.1],[.74,.05],[.74,3.2]];
 
+const oPlace=placeItem, oRemove=removePlot, oMove=moveItem;
+window.placeItem=function(k,id,body){ if(cur!==HOME_I) return oPlace.apply(this,arguments); const prev=dup(k), old=buildsOf(HOME_I)[k], oldIt=old&&BUILD.find(x=>x.id===old), extra=prev&&oldIt&&!state.teacher?Math.floor(prev.s/2):0;
+  dsetU(k,null); const r=oPlace.apply(this,arguments); if(r===false){ dsetU(k,prev); } else if(extra){ state.coins+=extra; save(); updateCoins(); } return r; };
+window.removePlot=function(k){ if(cur!==HOME_I) return oRemove.apply(this,arguments); const prev=dup(k), had=buildsOf(HOME_I)[k]; dsetU(k,null); oRemove.apply(this,arguments);
+  if(had&&prev&&!state.teacher&&prev.s){ const x=Math.floor(prev.s/2); state.coins+=x; save(); updateCoins(); toast(`升级的钱也退回 ${x} 币`,`Upgrade refund: ${x} coins`); } };
+window.moveItem=function(a,b){ if(cur!==HOME_I) return oMove.apply(this,arguments); const ua=dup(a), ub=dup(b); dsetU(a,ub); dsetU(b,ua); return oMove.apply(this,arguments); };
+function upgradeAt(k){ const id=buildsOf(HOME_I)[k]; if(!id) return false; const it=BUILD.find(x=>x.id===id), lv=dlv(k);
+  if(lv>=3){ toast("已经是最高级了 ✨","Already max level ✨"); return false; }
+  const c=upCost(it,lv), free=state.teacher; if(!free&&state.coins<c){ toast("椰子币不够","Not enough coins"); return false; }
+  if(!free) state.coins-=c; const u=dup(k)||{l:1,s:0}; dsetU(k,{l:lv+1,s:(u.s||0)+(free?0:c)}); save(); updateCoins(); render3DBuild(HOME_I);
+  toast(`${it.name} 升到 Lv.${lv+1} 了！${lv+1>=3?"（岛的繁荣度 +1）":""}`,`${it.en} is now Lv.${lv+1}!`); if(window.FX&&FX.confetti) FX.confetti(); return true; }
 const origBuildsOf=buildsOf;
 window.buildsOf=function(i){ if(i!==HOME_I) return origBuildsOf(i);
   const a=state.build[HOME_I]||(state.build[HOME_I]=[]), n=slotCount(); while(a.length<n) a.push(null); return a; };
@@ -44,14 +61,20 @@ window.render3DBuild=function(i){ if(i!==HOME_I) return origBuild(i);
   if(!o.bgrp){ o.bgrp=new THREE.Group(); o.group.add(o.bgrp); }
   disposeTree(o.bgrp); while(o.bgrp.children.length) o.bgrp.remove(o.bgrp.children[0]);
   o.banim=[]; o.bsway=[]; const sbKeep=seaBoats.length, swKeep=swayers.length;
-  buildsOf(HOME_I).forEach((id,k)=>{ if(!id) return; const [f,a]=SLOTP[k], g=makeDecor(id,k,o.r), it=BUILD.find(x=>x.id===id);
+  const fx=[]; o.dsp=[];
+  buildsOf(HOME_I).forEach((id,k)=>{ if(!id) return; const [f,a]=SLOTP[k], g=makeDecor(id,k,o.r), it=BUILD.find(x=>x.id===id), lv=dlv(k); if(lv>1) g.scale.multiplyScalar(1+.07*(lv-1));
     if(it&&it.water){ const RR=o.r*(id==="waterhouse"?1.3:1.46); g.position.set(Math.cos(a)*RR,id==="waterhouse"?0:.25,Math.sin(a)*RR); g.rotation.y=id==="waterhouse"?-a+Math.PI/2:-a; }
     else { const R=islandEdge(o.sh,a)*f, x=Math.cos(a)*R, z=Math.sin(a)*R; g.position.set(x, terrainH(o.sh,x,z), z); g.rotation.y=-a+Math.PI/2; }
+    if(lv>1) fx.push([g.position.x,g.position.y,g.position.z,lv]);
     o.bgrp.add(g); });
   if(seaBoats.length>sbKeep) o.banim=seaBoats.splice(sbKeep);
   if(swayers.length>swKeep) o.bsway=swayers.splice(swKeep);
   o.bgrp.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
-  o.bgrp.children.forEach(bakeGroup); refreshShadows(); levelCheck(); };
+  o.bgrp.children.forEach(bakeGroup);
+  fx.forEach(([x,y,z,lv],n)=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7+.25*lv,.075,6,32),M(lv>2?0xffd84a:0xe6b422,{emissive:lv>2?0xffb800:0x8a6a10,emissiveIntensity:lv>2?.7:.3})); ring.rotation.x=Math.PI/2; ring.position.set(x,y+.12,z); ring.userData.keep=1; o.bgrp.add(ring);
+    if(lv>2) for(let j=0;j<4;j++){ const st=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),M(0xfff0a0,{emissive:0xffd84a,emissiveIntensity:.9})); st.position.set(x,y+2,z); o.bgrp.add(st); o.dsp.push({m:st,x,y:y+1.6,z,a:j*1.57+n,r:2.1}); } });
+  refreshShadows(); levelCheck(); };
+const oUL=window.updateLife; if(typeof oUL==="function") window.updateLife=function(t){ oUL.apply(this,arguments); const o=isles[HOME_I]; if(o&&o.dsp) o.dsp.forEach(s=>{ const a=s.a+t*.9; s.m.position.set(s.x+Math.cos(a)*s.r,s.y+Math.sin(t*2+s.a)*.35+.6,s.z+Math.sin(a)*s.r); s.m.rotation.y=t*2; }); };
 const origFarm=render3DFarm;
 window.render3DFarm=function(i){ origFarm(i); if(i===HOME_I) levelCheck(); };
 
@@ -129,7 +152,7 @@ window.render3DFarm=function(i){ origFarm2(i); if(i!==HOME_I) return; const o=is
     c.children.forEach(ch=>{ ch.scale.multiplyScalar(s); ch.position.multiplyScalar(s); });
     if(lv>=5) c.traverse(m=>{ if(m.isMesh&&m.material){ m.material=m.material.clone(); if(m.material.emissive){ m.material.emissive.setHex(0xffc940); m.material.emissiveIntensity=.38; } } }); }); };
 /* harvest: decorations and Lv.3+ creatures slowly produce a few coconut coins; collect them (at most one day's worth builds up) */
-function rate(){ let r=0; (state.build[HOME_I]||[]).forEach(id=>{ if(!id) return; const it=BUILD.find(x=>x.id===id); if(it) r+=Math.max(.5,it.cost/25); });
+function rate(){ let r=0; (state.build[HOME_I]||[]).forEach((id,k)=>{ if(!id) return; const it=BUILD.find(x=>x.id===id); if(it) r+=Math.max(.5,it.cost/25)*HMUL[dlv(k)]; });
   petKeys().forEach(k=>{ const p=pets()[k]; if(!p) return; const lv=petLv(p.x); if(lv>=5) r+=1; else if(lv>=3) r+=.5; });
   return r; }
 function harvestNow(){ if(!state.hv) return 0; const f=Math.min(1,Math.max(0,(Date.now()-state.hv)/864e5)); return Math.floor(rate()*f); }
@@ -197,14 +220,15 @@ function mineView(view){
     const g=view.querySelector(".petgrid"); if(g){ bindPets(g); fillThumbs(g); rubify(g); } return; }
   const slots=buildsOf(HOME_I), free=state.teacher;
   const plotHTML=slots.map((id,k)=>{ const it=id&&BUILD.find(x=>x.id===id), sel=selPlot===k;
-    return `<button class="pcard ${it?"on":""} ${sel?"sel":""}" type="button" data-plot="${k}" aria-pressed="${sel}"><span class="pno">${k+1}</span>${it?`<span class="prm" data-rmplot="${k}" role="button" tabindex="0" title="拆除 Remove" aria-label="拆除 ${k+1} 号">×</span>${thumbOf(id)}<b>${it.name}</b>`:'<span class="ph">＋ 空地<span class=ui-en>Empty</span></span>'}</button>`; }).join("");
+    return `<button class="pcard ${it?"on":""} ${sel?"sel":""}" type="button" data-plot="${k}" aria-pressed="${sel}"><span class="pno">${k+1}</span>${it?`<span class="prm" data-rmplot="${k}" role="button" tabindex="0" title="拆除 Remove" aria-label="拆除 ${k+1} 号">×</span>${dlv(k)>1?`<span class="lvb l${dlv(k)}">Lv.${dlv(k)}</span>`:""}${thumbOf(id)}<b>${it.name}</b>`:'<span class="ph">＋ 空地<span class=ui-en>Empty</span></span>'}</button>`; }).join("");
   const it0=selPlot!=null&&slots[selPlot]&&BUILD.find(x=>x.id===slots[selPlot]);
   const bar=it0?T(`已选 ${selPlot+1} 号（${it0.name}）· 点另一块空地可移动或交换`,`Plot ${selPlot+1} (${it0.en}) selected — tap another plot to move or swap`):selPlot!=null?T(`已选 ${selPlot+1} 号空地 · 到「商店」买的东西会先放这里`,`Empty plot ${selPlot+1} — the next thing you buy goes here`):T(`摆设 ${slots.filter(Boolean).length}/${slots.length} · 点一块地可以选中，再点另一块可以移动或交换`,`Decor ${slots.filter(Boolean).length}/${slots.length} — tap a plot, then another to move or swap`);
-  setHTML(view, `${subChips()}<div class="plot-grid" aria-label="空地 Plots">${plotHTML}</div><div class="selbar"><span class="stxt">${bar}</span>${it0?`<button class="btn ghost" type="button" id="rmSel">拆除${free?"":` +${Math.floor(it0.cost/2)}`}</button>`:`<button class="btn ghost" type="button" id="goShop2">${T("去商店","Shop")}</button>`}</div>`);
+  setHTML(view, `${subChips()}<div class="plot-grid" aria-label="空地 Plots">${plotHTML}</div><div class="selbar"><span class="stxt">${bar}</span>${it0?`${dlv(selPlot)<3?`<button class="btn" type="button" id="upSel">⬆ Lv.${dlv(selPlot)+1} · ${upCost(it0,dlv(selPlot))}</button>`:`<span class="maxlv">Lv.3 ✨</span>`}<button class="btn ghost" type="button" id="rmSel">拆除${free?"":` +${Math.floor(it0.cost/2)}`}</button>`:`<button class="btn ghost" type="button" id="goShop2">${T("去商店","Shop")}</button>`}</div>`);
   fillThumbs(view);
   view.querySelectorAll("[data-rmplot]").forEach(el=>el.addEventListener("click",e=>{ e.stopPropagation(); const k=+el.dataset.rmplot; removePlot(k); selPlot=k; homeView(); updateHomeBar(); }));
   view.querySelectorAll("[data-plot]").forEach(el=>el.addEventListener("click",()=>{ const k=+el.dataset.plot;
     if(selPlot!=null&&selPlot!==k&&slots[selPlot]){ moveItem(selPlot,k); selPlot=k; } else selPlot=(selPlot===k)?null:k; homeView(); }));
+  const up=document.getElementById("upSel"); if(up) up.onclick=()=>{ if(upgradeAt(selPlot)){ homeView(); updateHomeBar(); } };
   const rm=document.getElementById("rmSel"); if(rm) rm.onclick=()=>{ const k=selPlot; removePlot(k); selPlot=k; homeView(); updateHomeBar(); };
   const gb=document.getElementById("goShop2"); if(gb) gb.onclick=()=>{ homeTab="shop"; homeBody(document.getElementById("pBody")); }; }
 function petCardsHTML(){ const keys=petKeys(), list=state.farm[HOME_I]||[];
@@ -227,7 +251,7 @@ window.openHome=function(){ if(!state.hv) { state.hv=Date.now(); save(); }
   const pc=window.progressSummary; if(typeof pc==="function") window.progressSummary=function(){ const r=pc.apply(this,arguments); try{ r.hl=homeLevel(); r.hp=prosperity(); r.pl=Object.values(pets()).reduce((m,p)=>Math.max(m,petLv(p.x)),0); }catch(e){} return r; }; }
 const origClose=window.closePanel;
 window.closePanel=function(){ origClose.apply(this,arguments); panel.classList.remove("build-mode","home","peek","me-tab"); };
-window.M1H={tab:()=>homeTab, addFeed, feedPet, collect, harvestNow, petKeys, petLv, homeLevel};
+window.M1H={upgradeAt, dlv, tab:()=>homeTab, addFeed, feedPet, collect, harvestNow, petKeys, petLv, homeLevel};
 
 /* ---------------------------------------------------------------- styles */
 const css=document.createElement("style"); css.textContent=`
@@ -251,5 +275,7 @@ const css=document.createElement("style"); css.textContent=`
 .pet .pbtn{display:flex;gap:4px}.pet .pbtn .btn{padding:4px 8px;font-size:12.5px}.pet .pbtn .btn:first-child{flex:1}
 .pet .miss{color:var(--muted);font-size:11px}.petin{width:100%;min-width:0;font-size:14px;padding:3px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
 .drawer.home .mysea{display:none}
+.pcard{position:relative}.lvb{position:absolute;left:2px;bottom:2px;font-size:10px;font-weight:800;background:#e6b422;color:#4a3300;border-radius:6px;padding:0 4px;line-height:15px}.lvb.l3{background:linear-gradient(135deg,#ffe27a,#ffb800)}
+.maxlv{font-weight:800;color:#b07a00;align-self:center;padding:0 6px}
 `; document.head.appendChild(css);
 })();

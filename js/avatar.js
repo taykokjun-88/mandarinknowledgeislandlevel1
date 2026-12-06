@@ -49,7 +49,7 @@ const seg=(rt,rb,len,c,n=14,ds)=>{ const g=new THREE.CylinderGeometry(rt,rb,len,
 const lathe=(pts,c,zs=1,n=28,x=0,y=0,z=0)=>{ const m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),n),mat(c,true)); m.scale.z=zs; return place3(m,x,y,z); };
 const shell=(rx,ry,rz,t0,t1,p0,p1,c,x=0,y=0,z=0,ws=30,hs=16)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(1,ws,hs,p0,p1-p0,t0,t1-t0),mat(c,true)); m.scale.set(rx,ry,rz); return place3(m,x,y,z); };
 const PI=Math.PI;
-const DEF={bd:0,sk:2,fc:0,es:0,ec:0,bw:0,fk:0,fw:0,hs:0,hc:0,ou:"tee",ob:"",oc:4,oc2:-1,shc:-1,sht:0,ac:[],nm:""};
+const DEF={bd:0,sk:2,fc:0,es:0,ec:0,bw:0,fk:0,fw:0,hs:0,hc:0,ou:"tee",ob:"",oc:4,oc2:-1,shc:-1,sht:0,ahc:-1,ac:[],nm:""};
 const EYEC=[0x3a2a24,0x1d4ed8,0x2f9e44,0x7c3aed,0x9a6330], SHOES=[["自动","Auto"],["运动鞋","Sneakers"],["靴子","Boots"],["凉鞋","Sandals"]];
 const spec = () => Object.assign({}, DEF, state.avatar||{});
 /* body silhouettes [radius, height above the hip line]: a soft egg */
@@ -301,7 +301,7 @@ function buildAvatar(sp){
       head.add(shell(hx+B,hy+B,hz+B,0,.34*PI,0,2*PI,sc)); head.add(shell(hx+B,hy+B,hz+B,.34*PI,.88*PI,PI*.72,PI*2.28,sc));
       head.add(lathe([[.2,-.12],[.235,-.2],[.27,-.3],[.285,-.4]],sc,.82,30,0,0,-.01)); head.add(shell(hx+B,.09,hz+B,.5*PI,PI,PI*.28,PI*.72,sc,0,-.1,0)); }
     else if(a==="nonla"){ const c=new THREE.Mesh(new THREE.ConeGeometry(.36,.2,32,1,true),M(0xe6c36a,{side:THREE.DoubleSide})); c.position.set(0,.3,0); head.add(c); head.add(cyl(.095,.095,.02,0xc0141d,0,.2,0,14)); [-1,1].forEach(q=>head.add(bx(.008,.2,.008,0xc0141d,q*.19,.08,.07))); }
-    else if(a==="cap"){ head.add(shell(hx+.022,hy+.022,hz+.022,0,.46*PI,0,2*PI,0xc0141d)); const br=ell(.14,.012,.11,0xc0141d,0,.075,.22,18,6); br.rotation.x=.1; head.add(br); head.add(ell(.025,.025,.02,0xf4f4f4,0,.21,0,8,6)); }
+    else if(a==="cap"){ const hc2=(sp.ahc>=0&&sp.ahc<COLORS.length)?COLORS[sp.ahc][2]:0xc0141d; head.add(shell(hx+.022,hy+.022,hz+.022,0,.46*PI,0,2*PI,hc2)); const br=ell(.14,.012,.11,hc2,0,.075,.22,18,6); br.rotation.x=.1; head.add(br); head.add(ell(.025,.025,.02,0xf4f4f4,0,.21,0,8,6)); }
     else if(a==="glasses"){ [-1,1].forEach(s=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.058,.0065,8,24),M(0x1b1b1b)); t.position.set(s*.08,-.02,.205); t.rotation.y=s*.3; head.add(t); head.add(bx(.006,.006,.17,0x1b1b1b,s*.222,-.02,.11)); }); head.add(bx(.03,.006,.006,0x1b1b1b,0,-.005,.222)); }
     else if(a==="strawhat"){ head.add(cyl(.38,.38,.014,0xe6c36a,0,.13,0,32)); head.add(cyl(.16,.18,.13,0xe6c36a,0,.2,0,24)); head.add(cyl(.183,.183,.028,0xc0141d,0,.14,0,24)); }
     else if(a==="flower"){ const f=new THREE.Group(); f.position.set(-.16,.14,.12); f.rotation.set(-.2,-.8,0); f.add(ell(.026,.026,.018,0xffd34d,0,0,.01,10,8)); for(let k=0;k<6;k++){ const q=k/6*PI*2; f.add(ell(.027,.027,.011,0xff7aa5,Math.cos(q)*.04,Math.sin(q)*.04,0,10,8)); } head.add(f); } });
@@ -309,6 +309,22 @@ function buildAvatar(sp){
   g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=false; } });
   finalize(g);
   g.scale.setScalar(3.1); return g; }
+
+
+/* ---------------------------------------------------------------- portraits (for the dress-up game and the share card): render a still of the figure with the game's own renderer */
+let snapRig=null; const snapCache={};
+function snapCanvas(sp,w,h,yaw){
+  if(typeof renderer==="undefined"||!renderer) return null;
+  if(!snapRig){ const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x9ab88a,1.7)); const dl=new THREE.DirectionalLight(0xffffff,2.4); dl.position.set(3,6,7); sc.add(dl); snapRig={sc,cam:new THREE.PerspectiveCamera(28,1,.1,60)}; }
+  const {sc,cam}=snapRig, g=buildAvatar(Object.assign({},DEF,sp)); g.rotation.y=yaw==null?-.25:yaw; sc.add(g);
+  cam.aspect=w/h; cam.position.set(0,1.75,8.4); cam.lookAt(0,1.5,0); cam.updateProjectionMatrix();
+  const rt=new THREE.WebGLRenderTarget(w,h,{samples:4}), buf=new Uint8Array(w*h*4), cc=new THREE.Color(), ca=renderer.getClearAlpha(), prevT=renderer.getRenderTarget(); renderer.getClearColor(cc);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(sc,cam); renderer.readRenderTargetPixels(rt,0,0,w,h,buf); renderer.setRenderTarget(prevT); renderer.setClearColor(cc,ca);
+  sc.remove(g); if(g.userData.tex) g.userData.tex.dispose(); (g.userData.texs||[]).forEach(t=>t.dispose()); disposeTree(g); rt.dispose();
+  const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const x=cv.getContext("2d"), im=x.createImageData(w,h);
+  for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){ const si=((h-1-yy)*w+xx)*4, di=(yy*w+xx)*4; for(let k=0;k<3;k++) im.data[di+k]=Math.min(255,Math.pow(buf[si+k]/255,1/2.2)*255*1.05); im.data[di+3]=buf[si+3]; }
+  x.putImageData(im,0,0); return cv; }
+function snapURL(sp,w=220,h=275,yaw){ const k=JSON.stringify([sp,w,h,yaw]); if(snapCache[k]) return snapCache[k]; const cv=snapCanvas(sp,w,h,yaw); if(!cv) return ""; const u=cv.toDataURL("image/png"); const ks=Object.keys(snapCache); if(ks.length>60) delete snapCache[ks[0]]; return snapCache[k]=u; }
 
 /* ---------------------------------------------------------------- on the island: walks about, waves, stands still while being dressed */
 let av=null, st={x:0,z:0,tx:null,tz:null,pause:1.5,wave:0,heading:0,walk:0,lastT:0,pose:false,wasPose:false};
@@ -403,7 +419,7 @@ window.avatarView=function(view){
   const sp2=document.getElementById("avSpeak"); if(sp2) sp2.onclick=()=>speak(sentence(spec()).zh);
   const ng=document.getElementById("avNameGo"); if(ng) ng.onclick=()=>{ state.avatar=Object.assign(spec(),{nm:String($("#avName").value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,12)}); save(); toast("名字保存了","Name saved"); };
   rubify(view); };
-window.M1A={buildAvatar, spec, sentence, avRebuild, unlocked};
+window.M1A={buildAvatar, spec, sentence, avRebuild, unlocked, snapCanvas, snapURL, COLORS, OUTFITS};
 
 const css=document.createElement("style"); css.textContent=`
 .avsay{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:var(--panel-2);position:relative;font-size:17px;font-weight:700}

@@ -121,7 +121,7 @@ function openCodex(){
 /* ---------------------------------------------------------------- 本岛任务 */
 const QUESTS=[
   {id:"l", zh:"学 5 个词", en:"Learn 5 words", ok:i=>qd(i).l.length>=5, pg:i=>Math.min(5,qd(i).l.length)+"/5"},
-  {id:"g", zh:"玩一个游戏", en:"Play a game", ok:i=>gamesDone(i)>=1||["dlg","ls","py","tone","read","gest"].some(k=>(state.games[i]||{})[k]), pg:()=>""},
+  {id:"g", zh:"玩一个游戏", en:"Play a game", ok:i=>gamesDone(i)>=1||["dlg","ls","py","tone","read","gest","dress"].some(k=>(state.games[i]||{})[k]), pg:()=>""},
   {id:"d", zh:"完成一段情景对话", en:"Finish a role-play chat", ok:i=>!!(state.games[i]||{}).dlg, pg:()=>""},
   {id:"q", zh:"闯关拿到 2 颗星", en:"Earn 2 stars in the quiz", ok:i=>starsOf(i)>=2, pg:i=>starsOf(i)+"/2"},
   {id:"w", zh:"写对一个汉字", en:"Write one character", ok:i=>((state.games[i]||{}).sw||[]).length>=1, pg:()=>""}];
@@ -267,7 +267,7 @@ wrap("earn",()=>{ if(!qBusy) questCheckSoon(); });
 { const o=window.openSide; if(typeof o==="function") window.openSide=function(kind){ const r=o.apply(this,arguments); try{ if(kind==="me"&&!state.teacher){ const sum=side.querySelector(".sum"); if(sum){ const done=reviewedToday();
       sum.insertAdjacentHTML("afterend", `<section class="spot fx-me"><h3 class="spot-h" style="margin:0">${T("今日 5 分钟","Daily 5 minutes")}</h3><p class="sw-msg" style="text-align:left;margin:0">${done?T(`今天已经复习过了 ✓ 连续 ${(state.rv&&state.rv.n)||0} 天`,`Done today ✓ streak ${(state.rv&&state.rv.n)||0} day(s)`):T(`有 ${Math.max(dueCount(),0)} 个词该复习了，花 5 分钟就好。`,`${dueCount()} word(s) are due — it only takes 5 minutes.`)}</p><div class="row"><button class="btn" type="button" id="fxRv">${T(done?"再复习一轮":"开始复习",done?"Review again":"Start")}</button><button class="btn ghost" type="button" id="fxCx">${T("单词图鉴","Word collection")} ${srsCount()}</button></div>${badgeHTML()}</section>`);
       $("#fxRv").onclick=openReview; $("#fxCx").onclick=openCodex; } } }catch(e){} return r; }; }
-{ const o=window.progressSummary; if(typeof o==="function") window.progressSummary=function(){ const r=o.apply(this,arguments); try{ r.rv=srsCount(); r.rm=srsMastered(); r.rs=(state.rv&&state.rv.n)||0; r.qd=Object.values(state.quest||{}).filter(q=>q&&q.b).length; r.xg=Object.values(state.games||{}).reduce((n,g)=>n+["dlg","ls","py"].filter(k=>g&&g[k]).length,0); }catch(e){} return r; }; }
+{ const o=window.progressSummary; if(typeof o==="function") window.progressSummary=function(){ const r=o.apply(this,arguments); try{ r.rv=srsCount(); r.rm=srsMastered(); r.rs=(state.rv&&state.rv.n)||0; r.qd=Object.values(state.quest||{}).filter(q=>q&&q.b).length; r.xg=Object.values(state.games||{}).reduce((n,g)=>n+["dlg","ls","py","dress"].filter(k=>g&&g[k]).length,0); }catch(e){} return r; }; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".vocab .v[data-say]"); if(!b||cur<0||state.teacher) return;
   const z=hz1(b.dataset.say), w=wordsOf(cur).find(x=>x.zh===z); if(!w) return; const q=qd(cur); if(!q.l.includes(z)&&q.l.length<5){ q.l.push(z); save(); } srsIntro(w.k); questCheckSoon(); });
 
