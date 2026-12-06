@@ -83,20 +83,33 @@ function faceTex(sp,skin,hair){
 
 /* little canvas patterns for batik and woven cloth */
 function patMat(kind,hex,texs){
-  const cv=document.createElement("canvas"); cv.width=cv.height=64; const x=cv.getContext("2d"), c=new THREE.Color(hex), css=`rgb(${Math.round(c.r*255)},${Math.round(c.g*255)},${Math.round(c.b*255)})`;
-  x.fillStyle=css; x.fillRect(0,0,64,64);
-  if(kind==="batik"){ x.fillStyle="rgba(232,185,35,.9)"; x.strokeStyle="rgba(20,20,20,.35)"; x.lineWidth=2;
-    for(let i=0;i<2;i++)for(let j=0;j<2;j++){ const cx=16+i*32+(j%2?16:0)-8, cy=16+j*32; x.beginPath(); x.moveTo(cx,cy-9); x.lineTo(cx+7,cy); x.lineTo(cx,cy+9); x.lineTo(cx-7,cy); x.closePath(); x.fill(); x.stroke(); x.fillStyle="rgba(255,255,255,.55)"; x.beginPath(); x.arc(cx,cy,2.4,0,7); x.fill(); x.fillStyle="rgba(232,185,35,.9)"; }
-    x.fillStyle="rgba(255,255,255,.35)"; [[8,40],[40,8],[56,56],[24,56]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,2,0,7); x.fill(); }); }
-  else { x.fillStyle="rgba(255,255,255,.28)"; for(let i=0;i<64;i+=16) x.fillRect(i,0,5,64); x.fillStyle="rgba(0,0,0,.2)"; for(let j=0;j<64;j+=16) x.fillRect(0,j+8,64,4); x.fillStyle="rgba(232,185,35,.8)"; x.fillRect(0,28,64,3); }
-  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; if(kind==="batik") t.repeat.set(8,2.5); else t.repeat.set(5,2); if(THREE.SRGBColorSpace) t.colorSpace=THREE.SRGBColorSpace; texs.push(t);
+  const S=128, cv=document.createElement("canvas"); cv.width=cv.height=S; const x=cv.getContext("2d"), c=new THREE.Color(hex);
+  const mix=(k,a)=>`rgba(${Math.round(255*Math.min(1,c.r*k))},${Math.round(255*Math.min(1,c.g*k))},${Math.round(255*Math.min(1,c.b*k))},${a==null?1:a})`;
+  const dia=(cx,cy,r)=>{ x.beginPath(); x.moveTo(cx,cy-r); x.lineTo(cx+r*.75,cy); x.lineTo(cx,cy+r); x.lineTo(cx-r*.75,cy); x.closePath(); };
+  if(kind==="batik"){ x.fillStyle=mix(.82); x.fillRect(0,0,S,S);                       /* parang: slanting wave ribbons + kawung dots */
+    x.strokeStyle=mix(1.5); x.lineWidth=7; x.lineCap="round"; for(let k=-2;k<6;k++){ x.beginPath(); for(let i=0;i<=S;i+=4){ const px=i, py=k*32+i*.5+Math.sin(i/10)*7; i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke(); }
+    x.strokeStyle="rgba(232,185,35,.95)"; x.lineWidth=2.2; for(let k=-2;k<6;k++){ x.beginPath(); for(let i=0;i<=S;i+=4){ const px=i, py=k*32+16+i*.5+Math.sin(i/10)*7; i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke(); }
+    x.fillStyle="rgba(255,244,214,.9)"; [[20,24],[84,56],[52,104],[110,10],[8,90]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,3.2,0,7); x.fill(); x.fillStyle="rgba(232,185,35,.95)"; x.beginPath(); x.arc(a,b,1.4,0,7); x.fill(); x.fillStyle="rgba(255,244,214,.9)"; }); }
+  else if(kind==="songket"){ x.fillStyle=mix(.7); x.fillRect(0,0,S,S);
+    x.strokeStyle="rgba(232,185,35,.95)"; x.fillStyle="rgba(232,185,35,.95)"; x.lineWidth=2.2;
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){ const cx=32+i*64, cy=32+j*64; dia(cx,cy,26); x.stroke(); dia(cx,cy,14); x.stroke(); dia(cx,cy,5); x.fill(); }
+    x.fillRect(0,0,S,5); x.fillRect(0,S-5,S,5); [0,64].forEach(a=>{ x.beginPath(); x.arc(a,64,4,0,7); x.fill(); x.beginPath(); x.arc(a+64,0,4,0,7); x.fill(); }); }
+  else if(kind==="brocade"){ x.fillStyle=mix(.92); x.fillRect(0,0,S,S);
+    x.strokeStyle=mix(1.45); x.lineWidth=3; for(let i=0;i<2;i++)for(let j=0;j<2;j++){ const cx=32+i*64, cy=32+j*64; x.beginPath(); x.arc(cx,cy,18,0,7); x.stroke(); x.strokeRect(cx-7,cy-7,14,14); x.beginPath(); x.arc(cx,cy,3,0,7); x.fillStyle=mix(1.45); x.fill(); }
+    x.strokeStyle="rgba(232,185,35,.85)"; x.lineWidth=2; [[0,0],[64,64]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,10,0,7); x.stroke(); x.beginPath(); x.arc(a+64,b,10,0,7); x.stroke(); }); }
+  else if(kind==="floral"){ x.fillStyle=mix(1); x.fillRect(0,0,S,S);
+    [[32,32],[96,96],[96,24],[28,92]].forEach(([cx,cy],n)=>{ x.fillStyle=n<2?mix(1.55):mix(.7); for(let k=0;k<5;k++){ const a=k/5*Math.PI*2+n; x.beginPath(); x.ellipse(cx+Math.cos(a)*9,cy+Math.sin(a)*9,7,5,a,0,7); x.fill(); } x.fillStyle="rgba(232,185,35,.95)"; x.beginPath(); x.arc(cx,cy,4,0,7); x.fill(); });
+    x.strokeStyle=mix(.65); x.lineWidth=2; x.beginPath(); x.moveTo(32,44); x.quadraticCurveTo(64,64,96,84); x.stroke(); }
+  else { x.fillStyle=mix(1); x.fillRect(0,0,S,S);                                                   /* woven check (longyi) */
+    x.fillStyle="rgba(255,255,255,.3)"; for(let i=0;i<S;i+=32) x.fillRect(i,0,10,S); x.fillStyle="rgba(0,0,0,.22)"; for(let j=0;j<S;j+=32) x.fillRect(0,j+16,S,8); x.fillStyle="rgba(232,185,35,.85)"; x.fillRect(0,56,S,5); x.fillRect(0,100,S,3); }
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; const R={batik:[5,2],songket:[6,1.5],brocade:[5,2.5],floral:[6,2.5],check:[4,1.5]}[kind]||[5,2]; t.repeat.set(R[0],R[1]); t.anisotropy=4; if(THREE.SRGBColorSpace) t.colorSpace=THREE.SRGBColorSpace; texs.push(t);
   return new THREE.MeshStandardMaterial({map:t,roughness:.85,metalness:0,side:THREE.DoubleSide}); }
 
 function buildAvatar(sp){
   const g=new THREE.Group(), girl=sp.bd===1, P0=PROF[girl?1:0], skin=SKINS[sp.sk%SKINS.length], hair=HAIRC[sp.hc%HAIRC.length], col=COLORS[sp.oc%COLORS.length][2], o=outfitOf(sp.ou);
   const B=(sp.oc2>=0&&sp.oc2<COLORS.length)?COLORS[sp.oc2][2]:null, bc=d=>B==null?d:B, texs=[]; g.userData.texs=texs;
   const TB=.2, gold=0xe8b923, body=new THREE.Group(); g.add(body);
-  let top=col, topM=null, topY0=-.02, sleeve="short", pants=null, pantsKind="long", skirt=null, collar=false, shoe=0x8a5a3a, extra=null, tunic=null, trim=gold;
+  let sampM=null, top=col, topM=null, topY0=-.02, sleeve="short", pants=null, pantsKind="long", skirt=null, collar=false, shoe=0x8a5a3a, extra=null, tunic=null, trim=gold;
   const navy=0x1f3a73;
   switch(o.id){
     case "tee": pants=bc(girl?0x6a8fc4:0x3f64a0); pantsKind="short"; shoe=0xf4f4f4; break;
@@ -108,15 +121,15 @@ function buildAvatar(sp){
     case "shirt": sleeve="long"; collar=true; pants=bc(0x3a4660); topY0=-.03; break;
     case "dress": skirt={hem:-.085,r:.235,c:col}; topY0=.1; extra="sash"; break;
     case "skirtset": collar=true; skirt={hem:-.085,r:.215,c:bc(0x2f3a52),pleat:true}; topY0=.06; break;
-    case "kurung": sleeve="long"; tunic={hem:-.2,r:.228}; skirt={hem:-.165,r:.225,c:col,band:true}; shoe=0xc9a24a; break;
-    case "melayu": sleeve="long"; collar=true; pants=col; extra="samping"; topY0=-.06; shoe=0x2a2a2a; break;
+    case "kurung": sleeve="long"; tunic={hem:-.2,r:.228}; skirt={hem:-.165,r:.225,c:col,band:true,bandM:patMat("songket",col,texs)}; shoe=0xc9a24a; break;
+    case "melayu": sleeve="long"; collar=true; pants=col; extra="samping"; sampM=patMat("songket",bc(0xc0392b),texs); topY0=-.06; shoe=0x2a2a2a; break;
     case "batik": topM=patMat("batik",col,texs); sleeve="long"; collar=true; pants=bc(0x2a2a2a); topY0=-.05; shoe=0x2a2a2a; break;
     case "aodai": sleeve="long"; collar=true; tunic={hem:-.11,r:.2}; pants=bc(0xf4f4f4); extra="aodai"; shoe=0xf4f4f4; break;
     case "barong": sleeve="long"; collar=true; tunic={hem:-.06,r:.195}; pants=bc(0x2a2a2a); extra="barong"; shoe=0x2a2a2a; break;
     case "longyi": collar=true; skirt={hem:-.15,r:.19,c:patMat("check",bc(0x2f7a6b),texs)}; topY0=.05; shoe=0xc9a24a; break;
     case "sabai": pants=bc(0x8a2f9b); pantsKind="wide"; extra="sabai"; shoe=0xc9a24a; break;
-    case "qipao": collar=true; extra="frog"; skirt={hem:-.15,r:.19,c:col,slit:true}; topY0=.1; shoe=0xb22a2a; trim=bc(gold); break;
-    case "tang": sleeve="long"; collar=true; extra="frog"; pants=bc(0x2a2a2a); topY0=-.05; shoe=0x2a2a2a; break;
+    case "qipao": topM=patMat("floral",col,texs); collar=true; extra="frog"; skirt={hem:-.15,r:.19,c:topM,slit:true}; topY0=.1; shoe=0xb22a2a; trim=bc(gold); break;
+    case "tang": topM=patMat("brocade",col,texs); sleeve="long"; collar=true; extra="frog"; pants=bc(0x2a2a2a); topY0=-.05; shoe=0x2a2a2a; break;
     case "hanfu": sleeve="wide"; collar=true; extra="hanfu"; skirt={hem:-.17,r:.235,c:bc(0xf4f4f4)}; topY0=.1; shoe=0xb22a2a; break; }
   const TOP=topM||top;
   g.userData.stride = (skirt&&skirt.hem<-.14)||pantsKind==="wide" ? .5 : 1;
@@ -136,12 +149,12 @@ function buildAvatar(sp){
   if(tunic){ const w=sample(P0,.1)+.012, r=tunic.r, h=tunic.hem; chest.add(lathe([[w,.1],[.175,-.02],[.175+(r-.175)*.6,(h-.02)/2],[r,h]],TOP,.9,30)); }
   if(skirt){ const w=sample(P0,.14)+.012, hm=skirt.hem, r=skirt.r; const pts=[[w,.15],[.18,.04],[.2,-.02]]; if(skirt.slit) pts.push([r+.004,hm+.1],[r,hm]); else pts.push([r*.95,hm+.04],[r,hm]);
     chest.add(lathe(pts,skirt.c,.92,32));
-    if(skirt.band) chest.add(lathe([[r+.004,hm+.05],[r+.006,hm]],gold,.92,32));
+    if(skirt.band) chest.add(lathe([[r+.004,hm+.075],[r+.006,hm]],skirt.bandM||gold,.92,32));
     if(skirt.slit) chest.add(lathe([[r+.006,hm+.012],[r+.006,hm]],trim,.92,32));
     if(skirt.pleat) for(let i=0;i<16;i++){ const a=i/16*PI*2; chest.add(bx(.005,.1,.005,0x16305f,Math.sin(a)*r*.96,hm+.055,Math.cos(a)*r*.96*.92)); } }
   const w14=sample(P0,.14);
   if(extra==="sash") chest.add(lathe([[w14+.016,.152],[w14+.016,.118]],bc(0xf4f4f4),.88,28));
-  if(extra==="samping"){ chest.add(lathe([[.17,.06],[.19,-.01],[.205,-.095],[.19,-.12]],bc(0xc0392b),.88,28)); chest.add(lathe([[.192,-.005],[.195,-.02]],gold,.88,28)); }
+  if(extra==="samping"){ chest.add(lathe([[.17,.06],[.19,-.01],[.205,-.095],[.19,-.12]],sampM||bc(0xc0392b),.88,28)); chest.add(lathe([[.192,-.005],[.195,-.02]],gold,.88,28)); }
   if(extra==="sport"){ chest.add(lathe([[sample(P0,.2)+.014,.215],[sample(P0,.17)+.014,.185]],0xf4f4f4,.86,28)); chest.add(ell(.035,.04,.012,0xf4f4f4,0,.15,.145,10,8)); }
   if(extra==="bib"){ chest.add(bx(.2,.16,.03,col,0,.17,.12)); [-1,1].forEach(s=>{ const st=bx(.034,.2,.02,col,s*.075,.255,.088); st.rotation.x=-.3; chest.add(st); chest.add(ell(.014,.014,.01,gold,s*.075,.19,.14,8,6)); }); }
   if(extra==="hood"){ chest.add(ell(.13,.07,.07,TOP,0,.285,-.1,16,10)); const dr=bx(.012,.07,.01,0xf4f4f4,.04,.23,.147); chest.add(dr); chest.add(bx(.012,.07,.01,0xf4f4f4,-.04,.23,.147)); if(o.id==="hoodie") chest.add(bx(.19,.07,.02,top,0,.04,.14)); else [.2,.14,.08].forEach(y=>chest.add(ell(.014,.014,.01,gold,0,y,.147,8,6))); }
@@ -153,14 +166,51 @@ function buildAvatar(sp){
   if(extra==="tie"&&!girl){ chest.add(bx(.04,.1,.012,0xc0141d,0,.19,.148)); chest.add(ell(.026,.022,.014,0xc0141d,0,.255,.142)); }
   if(extra==="tie"&&girl){ chest.add(ell(.04,.026,.016,0xc0141d,-.036,.268,.136)); chest.add(ell(.04,.026,.016,0xc0141d,.036,.268,.136)); chest.add(ell(.017,.017,.014,0x9a0f17,0,.268,.142)); }
   if(extra==="frog"){ for(let i=0;i<3;i++) chest.add(ell(.016,.016,.011,trim,.012,.235-i*.06,.138,10,8)); chest.add(cyl(.068,.076,.012,trim,0,.31,0,20,true)); }
+  /* ---- finishing details: plackets, buttons, pockets, trims, collars ---- */
+  const sh=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(), base=topM?col:top, WH=0xf4f4f4;
+  const fz=y=>(sample(P0,Math.max(0,y))+.012)*.86;
+  const btn=(y,x=0,c=gold,r=.011,z)=>chest.add(ell(r,r,r*.7,c,x,y,(z==null?fz(y):z)+.003,8,6));
+  const vline=(x,y0,y1,c,w=.006)=>{ const n=Math.max(1,Math.round((y1-y0)/.035)); for(let i=0;i<n;i++){ const a=y0+(y1-y0)*i/n, b=y0+(y1-y0)*(i+1)/n, m=(a+b)/2; chest.add(bx(w,(b-a)+.003,.006,c,x,m,fz(m)+.002)); } };
+  const pocket=(x,y,c,w=.055,h=.05)=>chest.add(bx(w,h,.01,c,x,y,fz(y)+.004));
+  const flaps=c=>[-1,1].forEach(s=>{ const f=bx(.05,.012,.034,c,s*.036,.288,.07); f.rotation.set(.35,0,-s*.55); chest.add(f); });
+  const hemBand=(y0,c)=>chest.add(lathe([[sample(P0,y0)+.0105,y0+.024],[sample(P0,y0)+.0125,y0]],c,.86,28));
+  const cuffsAt=cuffC=>cuffC;
+  let cuffC=sh(base,.78), hemC=sh(base,.78);
+  switch(o.id){
+    case "tee": chest.add(cyl(.066,.072,.022,sh(base,.72),0,.298,0,20,true)); hemBand(topY0,sh(base,.82));
+      chest.add(ell(.04,.04,.01,WH,0,.17,fz(.17)+.003,14,10)); chest.add(ell(.022,.022,.006,0xf7d117,0,.17,fz(.17)+.01,10,6)); [-1,1].forEach(s=>chest.add(bx(.04,.035,.008,sh(pants,.8),s*.07,.095,.141))); break;
+    case "hoodie": hemBand(topY0,sh(base,.8)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.07,.022,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; rim.scale.y=.9; chest.add(rim); } cuffC=sh(base,.8); break;
+    case "sport": chest.add(lathe([[sample(P0,.3)+.012,.3],[sample(P0,.26)+.012,.26]],WH,.86,24)); [-1,1].forEach(s=>{ chest.add(bx(.012,.13,.06,WH,s*.162,.05,0)); }); cuffC=WH; hemC=WH; hemBand(topY0,WH); chest.add(bx(.05,.012,.01,0xd62828,0,.215,fz(.215)+.004)); break;
+    case "overalls": pocket(0,.15,sh(col,.85),.07,.055); chest.add(bx(.06,.006,.006,0xf4f4f4,0,.168,fz(.15)+.012)); hemC=sh(base,.78); break;
+    case "raincoat": [.24,.16,.08].forEach(y=>btn(y,0,0xf4f4f4,.012)); btn(-.03,0,0xf4f4f4,.013,.178); [-1,1].forEach(s=>chest.add(bx(.07,.035,.014,sh(top,.85),s*.09,-.035,.172))); chest.add(lathe([[tunic.r+.003,tunic.hem+.035],[tunic.r+.005,tunic.hem+.014]],0xf4f4f4,.9,30)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.075,.026,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; chest.add(rim); } cuffC=sh(base,.8); break;
+    case "school": pocket(.075,.17,girl?0xf4f4f4:0xf4f4f4,.05,.045); chest.add(ell(.012,.012,.006,gold,.075,.175,fz(.17)+.01,8,6)); flaps(0xdddddd); [.27,.22].forEach(y=>btn(y,0,0xcccccc,.009)); hemBand(topY0,0xe2e2e2); hemC=navy; cuffC=navy;
+      if(!girl){ chest.add(lathe([[.159,.128],[.161,.105]],0x2a2a2a,.86,24)); chest.add(bx(.03,.026,.01,gold,0,.116,.143)); } break;
+    case "shirt": vline(0,.0,.29,sh(base,.72),.007); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,sh(base,.55),.009)); pocket(.07,.18,sh(base,.9),.05,.05); flaps(sh(base,1.12)); hemBand(topY0,sh(base,.85)); cuffC=sh(base,.72); break;
+    case "dress": { flaps(WH); [.27,.225].forEach(y=>btn(y,0,WH,.01)); const bw=w14=>0; chest.add(ell(.04,.028,.014,WH,-.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.04,.028,.014,WH,.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.016,.016,.012,sh(WH,.85),0,.135,fz(.14)+.016,8,6)); chest.add(lathe([[skirt.r+.004,skirt.hem+.03],[skirt.r+.006,skirt.hem]],WH,.92,32)); } hemC=WH; break;
+    case "skirtset": flaps(sh(base,1.1)); vline(0,.07,.29,sh(base,.78),.006); [.26,.2,.14].forEach(y=>btn(y,0,WH,.009)); chest.add(ell(.034,.022,.012,0xc0141d,-.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.034,.022,.012,0xc0141d,.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.014,.014,.01,0x9a0f17,0,.282,fz(.28)+.016,8,6));
+      chest.add(lathe([[sample(P0,.16)+.018,.16],[sample(P0,.14)+.019,.135]],sh(skirt.c,.7),.9,28)); chest.add(lathe([[skirt.r+.004,skirt.hem+.02],[skirt.r+.005,skirt.hem]],0xf4f4f4,.92,32)); hemC=sh(base,.8); break;
+    case "kurung": chest.add(cyl(.068,.075,.014,gold,0,.289,0,20,true)); chest.add(lathe([[tunic.r+.003,tunic.hem+.03],[tunic.r+.005,tunic.hem]],gold,.9,30)); [.2,.14,.08].forEach(y=>btn(y,0,gold,.008,.18)); cuffC=gold; hemC=gold; break;
+    case "melayu": [.275,.245].forEach(y=>btn(y,0,gold,.009)); chest.add(cyl(.07,.076,.012,gold,0,.306,0,20,true)); vline(0,.06,.3,sh(base,.8),.006); cuffC=gold; break;
+    case "batik": vline(0,.0,.29,0xffffff,.006); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,0xf1e6c8,.009)); pocket(.07,.18,sh(col,.75),.05,.05); chest.add(cyl(.068,.076,.036,sh(col,.6),0,.296,0,20,true)); cuffC=sh(col,.6); break;
+    case "aodai": chest.add(cyl(.068,.076,.016,gold,0,.29,0,20,true)); { const d=bx(.006,.2,.006,gold,0,0,0); for(let i=0;i<9;i++){ const t=i/8, y=.28-t*.28, xx=.045+t*.095; chest.add(bx(.012,.012,.006,gold,xx,y,fz(y)+.002)); } }
+      [-1,1].forEach(s=>chest.add(bx(.004,.11,.1,sh(base,.75),s*.2,-.04,0))); chest.add(lathe([[tunic.r+.002,tunic.hem+.02],[tunic.r+.003,tunic.hem]],gold,.9,30)); cuffC=gold; break;
+    case "barong": [.27,.21,.15,.09].forEach(y=>btn(y,0,sh(base,.7),.008)); { const dots=[.26,.2,.14,.08,.02]; [-1,1].forEach(s=>dots.forEach(y=>chest.add(ell(.007,.007,.005,0xe8d9a8,s*.03,y,fz(y)+.006,6,5)))); } chest.add(cyl(.068,.076,.03,sh(base,.9),0,.296,0,20,true)); hemBand(-.06,sh(base,.82)); cuffC=sh(base,.85); break;
+    case "longyi": flaps(sh(base,1.12)); [.27,.21,.15].forEach(y=>btn(y,0,WH,.009)); chest.add(ell(.06,.04,.03,sh(bc(0x2f7a6b),.8),-.03,.11,.168,12,8)); chest.add(ell(.05,.035,.03,0xe8b923,.045,.1,.17,10,8)); chest.add(lathe([[skirt.r+.004,skirt.hem+.04],[skirt.r+.006,skirt.hem]],0x16302b,.92,32)); hemC=sh(base,.8); break;
+    case "sabai": { const nk=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,24),M(gold)); nk.position.set(0,.285,.012); nk.rotation.x=PI/2; nk.scale.y=.9; chest.add(nk); chest.add(ell(.014,.022,.01,0xc0141d,0,.255,fz(.26)+.01,8,6)); chest.add(bx(.08,.17,.012,sh(pants,1.15),0,.0,.152)); chest.add(bx(.084,.012,.014,gold,0,-.085,.152)); chest.add(bx(.012,.17,.014,gold,-.04,.0,.152)); chest.add(bx(.012,.17,.014,gold,.04,.0,.152)); hemBand(topY0,gold); cuffC=gold; hemC=gold; } break;
+    case "qipao": { [-1,1,0].forEach((s,i)=>{}); for(let i=0;i<4;i++){ const t=i/3, y=.28-t*.15, xx=.03+t*.1; chest.add(ell(.015,.015,.009,trim,xx,y,fz(y)+.004,8,6)); const kn=new THREE.Mesh(new THREE.TorusGeometry(.016,.004,6,10),M(trim)); kn.position.set(xx+.018,y,fz(y)+.004); chest.add(kn); } chest.add(lathe([[skirt.r+.003,skirt.hem+.03],[skirt.r+.005,skirt.hem]],trim,.92,32)); cuffC=trim; hemC=trim; } break;
+    case "tang": for(let i=0;i<5;i++){ const y=.275-i*.06; chest.add(ell(.014,.014,.01,gold,0,y,fz(y)+.004,8,6)); [-1,1].forEach(s=>{ const lp=new THREE.Mesh(new THREE.TorusGeometry(.013,.003,6,10),M(gold)); lp.position.set(s*.02,y,fz(y)+.004); chest.add(lp); }); } chest.add(cyl(.068,.076,.03,sh(col,.7),0,.296,0,20,true)); hemBand(topY0,sh(col,.7)); cuffC=sh(col,.7); break;
+    case "hanfu": { const v=(c,off,w)=>[-1,1].forEach(s=>{ const b=bx(w,.17,.008,c,s*(.04+off),.235,fz(.235)+.004+off*.1); b.rotation.z=-s*.5; chest.add(b); }); v(WH,.004,.026); v(sh(col,.8),.012,.014); v(gold,.02,.008);
+      chest.add(bx(.1,.026,.012,0xc0141d,0,.14,fz(.14)+.012)); [-1,1].forEach(s=>{ const rb=bx(.018,.14,.008,0xc0141d,s*.03,.04,fz(.14)+.01); rb.rotation.z=s*.15; chest.add(rb); chest.add(bx(.018,.012,.01,gold,s*.034,-.025,fz(.14)+.012)); });
+      chest.add(lathe([[skirt.r+.003,skirt.hem+.045],[skirt.r+.005,skirt.hem]],col,.92,32)); cuffC=0xc0141d; } break; }
+  g.userData.detail=true;
   /* arms: short and plump with mitten hands */
   const arms=[], elbows=[], wsl=sleeve==="wide";
   [-1,1].forEach(s=>{ const S=new THREE.Group(); S.position.set(s*.168,TB+.235,0);
     S.add(seg(.052,.046,.12,skin)); S.add(place3(new THREE.Mesh(new THREE.SphereGeometry(.054,14,10),mat(sleeve?TOP:skin)),0,0,0));
-    if(sleeve==="short") S.add(seg(.062,.058,.075,TOP)); else if(wsl) S.add(seg(.062,.085,.12,TOP,14,true)); else S.add(seg(.062,.054,.12,TOP));
+    if(sleeve==="short"){ S.add(seg(.062,.058,.075,TOP)); S.add(cyl(.0625,.0625,.012,hemC,0,-.07,0,14,true)); } else if(wsl) S.add(seg(.062,.085,.12,TOP,14,true)); else S.add(seg(.062,.054,.12,TOP));
     const E=new THREE.Group(); E.position.y=-.12; S.add(E);
     E.add(seg(.047,.04,.1,skin)); E.add(place3(new THREE.Mesh(new THREE.SphereGeometry(.047,12,8),mat(sleeve==="long"||wsl?TOP:skin)),0,0,0));
-    if(sleeve==="long"){ E.add(seg(.055,.05,.092,TOP)); if(["tang","melayu","kurung","aodai"].includes(o.id)) E.add(cyl(.052,.052,.014,gold,0,-.088,0,12)); }
+    if(sleeve==="long"){ E.add(seg(.055,.05,.092,TOP)); E.add(cyl(.0525,.0525,.018,cuffC,0,-.084,0,14,true)); }
     if(wsl){ E.add(seg(.085,.115,.1,TOP,14,true)); E.add(cyl(.116,.116,.012,0xc0141d,0,-.1,0,14,true)); }
     E.add(ell(.046,.05,.04,skin,0,-.125,.004,14,10)); E.add(ell(.017,.026,.018,skin,-s*.035,-.115,.02,8,6));
     body.add(S); arms.push(S); elbows.push(E); });
