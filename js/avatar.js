@@ -11,25 +11,25 @@ const HAIRS=[["short","短发","Short"],["long","长发","Long"],["bun","丸子�
 const COLORS=[["红色","red",0xd62828],["橙色","orange",0xf08a24],["黄色","yellow",0xf7d117],["绿色","green",0x2f9e44],["蓝色","blue",0x1d4ed8],["紫色","purple",0x7c3aed],["粉红色","pink",0xf783ac],["棕色","brown",0x8b5a2b],["白色","white",0xf4f4f4],["米色","cream",0xf1e6c8],["灰色","grey",0x868e96],["黑色","black",0x2a2a2a]];
 /* outfits: need = a word that unlocks it, or n = how many words collected; bt = the second piece (for "我穿一件…的…和一条…的…")  */
 const OUTFITS=[
-  {g:"常见",id:"tee",     zh:"T恤",      en:"T-shirt",       mw:"件", need:null, bt:["条","短裤","shorts"]},
-  {g:"常见",id:"hoodie",  zh:"连帽衫",   en:"Hoodie",        mw:"件", need:"上衣", bt:["条","裤子","trousers"]},
-  {g:"常见",id:"sport",   zh:"运动服",   en:"Sports kit",    mw:"套", need:null, bt:["条","短裤","shorts"]},
-  {g:"常见",id:"overalls",zh:"背带裤",   en:"Dungarees",     mw:"条", need:"裤子", bt:["件","T恤","T-shirt"]},
-  {g:"常见",id:"raincoat",zh:"雨衣",     en:"Raincoat",      mw:"件", n:15},
-  {g:"课程",id:"school",  zh:"校服",     en:"School uniform",mw:"套", need:null},
+  {g:"常见",bot:true,id:"tee",     zh:"T恤",      en:"T-shirt",       mw:"件", need:null, bt:["条","短裤","shorts"]},
+  {g:"常见",bot:true,id:"hoodie",  zh:"连帽衫",   en:"Hoodie",        mw:"件", need:"上衣", bt:["条","裤子","trousers"]},
+  {g:"常见",bot:true,id:"sport",   zh:"运动服",   en:"Sports kit",    mw:"套", need:null, bt:["条","短裤","shorts"]},
+  {g:"常见",one:true,id:"overalls",zh:"背带裤",   en:"Dungarees",     mw:"条", need:"裤子", bt:["件","T恤","T-shirt"]},
+  {g:"常见",one:true,id:"raincoat",zh:"雨衣",     en:"Raincoat",      mw:"件", n:15},
+  {g:"课程",bot:true,id:"school",  zh:"校服",     en:"School uniform",mw:"套", need:null, tz:["件","校服上衣"]},
   {g:"课程",id:"shirt",   zh:"衬衫",     en:"Shirt",         mw:"件", need:"衬衫", bt:["条","裤子","trousers"]},
-  {g:"课程",id:"dress",   zh:"连衣裙",   en:"Dress",         mw:"条", need:"连衣裙", bt:["条","腰带","sash"]},
-  {g:"课程",id:"skirtset",zh:"上衣",     en:"Blouse & skirt",mw:"件", need:"裙子", bt:["条","裙子","skirt"]},
-  {g:"东盟",id:"kurung",  zh:"Baju Kurung",en:"Baju Kurung (Brunei, Malaysia)",mw:"件", need:"传统"},
-  {g:"东盟",id:"melayu",  zh:"Baju Melayu",en:"Baju Melayu (Brunei, Malaysia)",mw:"件", need:"开斋节", bt:["条","Samping","samping"]},
+  {g:"课程",one:true,id:"dress",   zh:"连衣裙",   en:"Dress",         mw:"条", need:"连衣裙", bt:["条","腰带","sash"]},
+  {g:"课程",bot:true,id:"skirtset",zh:"上衣",     en:"Blouse & skirt",mw:"件", need:"裙子", bt:["条","裙子","skirt"]},
+  {g:"东盟",one:true,id:"kurung",  zh:"Baju Kurung",en:"Baju Kurung (Brunei, Malaysia)",mw:"件", need:"传统"},
+  {g:"东盟",bot:true,id:"melayu",  zh:"Baju Melayu",en:"Baju Melayu (Brunei, Malaysia)",mw:"件", need:"开斋节", bt:["条","Samping","samping"]},
   {g:"东盟",id:"batik",   zh:"蜡染衬衫", en:"Batik shirt (Indonesia)",mw:"件", n:25, bt:["条","裤子","trousers"]},
-  {g:"东盟",id:"aodai",   zh:"奥黛",     en:"Áo dài (Vietnam)",mw:"件", n:35, bt:["条","裤子","trousers"]},
-  {g:"东盟",id:"barong",  zh:"巴隆衫",   en:"Barong Tagalog (Philippines)",mw:"件", n:45, bt:["条","裤子","trousers"]},
-  {g:"东盟",id:"longyi",  zh:"上衣",     en:"Longyi (Myanmar)",mw:"件", n:55, bt:["条","笼基","longyi"]},
-  {g:"东盟",id:"sabai",   zh:"泰式上衣", en:"Thai outfit (Thailand)",mw:"件", n:65, bt:["条","裤子","trousers"]},
-  {g:"中华",id:"qipao",   zh:"旗袍",     en:"Qipao",         mw:"件", need:"旗袍"},
+  {g:"东盟",one:true,id:"aodai",   zh:"奥黛",     en:"Áo dài (Vietnam)",mw:"件", n:35, bt:["条","裤子","trousers"]},
+  {g:"东盟",bot:true,id:"barong",  zh:"巴隆衫",   en:"Barong Tagalog (Philippines)",mw:"件", n:45, bt:["条","裤子","trousers"]},
+  {g:"东盟",bot:true,id:"longyi",  zh:"上衣",     en:"Longyi (Myanmar)",mw:"件", n:55, bt:["条","笼基","longyi"]},
+  {g:"东盟",bot:true,id:"sabai",   zh:"泰式上衣", en:"Thai outfit (Thailand)",mw:"件", n:65, bt:["条","泰式裤子","Thai trousers"]},
+  {g:"中华",one:true,id:"qipao",   zh:"旗袍",     en:"Qipao",         mw:"件", need:"旗袍"},
   {g:"中华",id:"tang",    zh:"唐装",     en:"Tang suit",     mw:"件", need:"唐装", bt:["条","裤子","trousers"]},
-  {g:"中华",id:"hanfu",   zh:"汉服",     en:"Hanfu",         mw:"件", n:75, bt:["条","裙子","skirt"]}];
+  {g:"中华",one:true,id:"hanfu",   zh:"汉服",     en:"Hanfu",         mw:"件", n:75, bt:["条","裙子","skirt"]}];
 const ACCS=[["songkok","宋谷帽","Songkok","顶"],["tudung","头巾","Tudung",""],["nonla","斗笠","Conical hat","顶"],["cap","帽子","Cap","顶"],["glasses","眼镜","Glasses","副"],["strawhat","草帽","Straw hat","顶"],["flower","小花","Flower",""]];
 const outfitOf = id => OUTFITS.find(o=>o.id===id)||OUTFITS[0];
 const nWords=()=>Object.keys(state.srs||{}).length;
@@ -49,7 +49,8 @@ const seg=(rt,rb,len,c,n=14,ds)=>{ const g=new THREE.CylinderGeometry(rt,rb,len,
 const lathe=(pts,c,zs=1,n=28,x=0,y=0,z=0)=>{ const m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),n),mat(c,true)); m.scale.z=zs; return place3(m,x,y,z); };
 const shell=(rx,ry,rz,t0,t1,p0,p1,c,x=0,y=0,z=0,ws=30,hs=16)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(1,ws,hs,p0,p1-p0,t0,t1-t0),mat(c,true)); m.scale.set(rx,ry,rz); return place3(m,x,y,z); };
 const PI=Math.PI;
-const DEF={bd:0,sk:2,fc:0,hs:0,hc:0,ou:"tee",oc:4,oc2:-1,ac:[],nm:""};
+const DEF={bd:0,sk:2,fc:0,es:0,ec:0,bw:0,fk:0,fw:0,hs:0,hc:0,ou:"tee",ob:"",oc:4,oc2:-1,shc:-1,sht:0,ac:[],nm:""};
+const EYEC=[0x3a2a24,0x1d4ed8,0x2f9e44,0x7c3aed,0x9a6330], SHOES=[["自动","Auto"],["运动鞋","Sneakers"],["靴子","Boots"],["凉鞋","Sandals"]];
 const spec = () => Object.assign({}, DEF, state.avatar||{});
 /* body silhouettes [radius, height above the hip line]: a soft egg */
 const PROF=[ [[0,-.03],[.1,-.03],[.15,.03],[.162,.12],[.15,.21],[.115,.285],[.06,.31]],
@@ -66,13 +67,23 @@ function faceTex(sp,skin,hair){
   /* rosy cheeks */
   [-1,1].forEach(s=>{ const gx=cx+s*(ex+19), gy=ey+17, g=x.createRadialGradient(gx,gy,1,gx,gy,19); g.addColorStop(0,rgb(skin,[.95,.5,.52,.14],.7)); g.addColorStop(1,rgb(skin,[.95,.5,.52,.14],0)); x.fillStyle=g; x.fillRect(gx-22,gy-20,44,40); });
   /* small brows */
-  x.strokeStyle=rgb(hair===0xdddddd?0x888888:hair,[.85,.85,.85,0]); x.lineCap="round"; x.lineWidth=3.4;
-  [-1,1].forEach(s=>{ x.beginPath(); x.moveTo(cx+s*(ex-7),ey-27); x.quadraticCurveTo(cx+s*ex,ey-31,cx+s*(ex+8),ey-27); x.stroke(); });
-  /* glossy dot eyes */
-  [-1,1].forEach(s=>{ const c=cx+s*ex; x.fillStyle="#1b1412"; x.beginPath(); x.ellipse(c,ey,6.8,10.2,0,0,7); x.fill();
-    x.fillStyle="#3a2a24"; x.beginPath(); x.ellipse(c,ey+4,5,5,0,0,7); x.fill();
+  if(sp.bw!==2){ x.strokeStyle=rgb(hair===0xdddddd?0x888888:hair,[.85,.85,.85,0]); x.lineCap="round"; x.lineWidth=sp.bw===1?5.6:3.4;
+    [-1,1].forEach(s=>{ x.beginPath(); if(sp.bw===1){ x.moveTo(cx+s*(ex-9),ey-27); x.lineTo(cx+s*(ex+10),ey-28+(girl?-1:0)); } else { x.moveTo(cx+s*(ex-7),ey-27); x.quadraticCurveTo(cx+s*ex,ey-31,cx+s*(ex+8),ey-27); } x.stroke(); }); }
+  /* freckles */
+  if(sp.fk){ x.fillStyle=rgb(skin,[.7,.5,.4,0],.75); [[-34,20],[-28,26],[-22,19],[-40,27],[-15,25],[34,20],[28,26],[22,19],[40,27],[15,25],[0,16]].forEach(([dx,dy])=>{ x.beginPath(); x.arc(cx+dx,ey+dy,1.8,0,7); x.fill(); }); }
+  /* eyes: four styles */
+  const ic=EYEC[(sp.ec||0)%EYEC.length], icss="#"+ic.toString(16).padStart(6,"0"), es=sp.es||0;
+  [-1,1].forEach(s=>{ const c=cx+s*ex;
+    if(es===2){ x.strokeStyle="#1b1412"; x.lineWidth=3.6; x.beginPath(); x.moveTo(c-10,ey+3); x.quadraticCurveTo(c,ey-12,c+10,ey+3); x.stroke(); if(girl){ x.lineWidth=2.4; x.beginPath(); x.moveTo(c+s*9,ey+1); x.lineTo(c+s*14,ey-4); x.stroke(); } return; }
+    if(es===1){ x.fillStyle="#fbf7f2"; x.beginPath(); x.ellipse(c,ey,10.5,12,0,0,7); x.fill(); x.fillStyle=icss; x.beginPath(); x.ellipse(c,ey+1,8,9.5,0,0,7); x.fill();
+      const gr=x.createLinearGradient(0,ey-8,0,ey+11); gr.addColorStop(0,"rgba(0,0,0,.45)"); gr.addColorStop(.55,"rgba(0,0,0,0)"); x.fillStyle=gr; x.beginPath(); x.ellipse(c,ey+1,8,9.5,0,0,7); x.fill();
+      x.fillStyle="#120c08"; x.beginPath(); x.ellipse(c,ey+1,4,4.6,0,0,7); x.fill(); x.fillStyle="#fff"; x.beginPath(); x.ellipse(c+3,ey-4,3,3.4,0,0,7); x.fill(); x.beginPath(); x.ellipse(c-3,ey+5,1.5,1.5,0,0,7); x.fill();
+      x.strokeStyle="#1b1412"; x.lineWidth=2.6; x.beginPath(); x.ellipse(c,ey,10.5,12,0,Math.PI*1.12,Math.PI*1.88); x.stroke(); if(girl){ x.lineWidth=2.4; x.beginPath(); x.moveTo(c+s*9,ey-6); x.lineTo(c+s*14.5,ey-11); x.stroke(); } return; }
+    x.fillStyle="#1b1412"; x.beginPath(); x.ellipse(c,ey,6.8,10.2,0,0,7); x.fill();
+    x.fillStyle=es===3?icss:"#3a2a24"; x.beginPath(); x.ellipse(c,ey+4,5,5,0,0,7); x.fill();
     x.fillStyle="#fff"; x.beginPath(); x.ellipse(c+2,ey-4.4,2.7,3.4,0,0,7); x.fill(); x.beginPath(); x.ellipse(c-2,ey+4.6,1.3,1.3,0,0,7); x.fill();
-    if(girl){ x.strokeStyle="#1b1412"; x.lineWidth=2.6; x.beginPath(); x.moveTo(c+s*5.5,ey-7); x.lineTo(c+s*11,ey-12); x.moveTo(c+s*6.5,ey-2); x.lineTo(c+s*12.5,ey-4.5); x.stroke(); } });
+    if(es===3){ x.fillStyle=rgb(skin,[1,1,1,0]); x.fillRect(c-9,ey-12,18,11.5); x.strokeStyle="#1b1412"; x.lineWidth=3.2; x.beginPath(); x.moveTo(c-8,ey-.5); x.quadraticCurveTo(c,ey+2.5,c+8,ey-.5); x.stroke(); }
+    else if(girl){ x.strokeStyle="#1b1412"; x.lineWidth=2.6; x.beginPath(); x.moveTo(c+s*5.5,ey-7); x.lineTo(c+s*11,ey-12); x.moveTo(c+s*6.5,ey-2); x.lineTo(c+s*12.5,ey-4.5); x.stroke(); } });
   /* tiny mouth */
   const lip=rgb(skin,[.62,.32,.34,.12]), my=ey+30; x.lineCap="round"; x.lineJoin="round";
   if(sp.fc===1){ x.fillStyle="#7a2230"; x.beginPath(); x.moveTo(cx-12,my-5); x.quadraticCurveTo(cx,my+19,cx+12,my-5); x.quadraticCurveTo(cx,my-1,cx-12,my-5); x.fill();
@@ -143,12 +154,13 @@ function finalize(g){
   left.forEach(o=>addOutline(o.parent,o)); }
 
 function buildAvatar(sp){
-  const g=new THREE.Group(), girl=sp.bd===1, P0=PROF[girl?1:0], skin=SKINS[sp.sk%SKINS.length], hair=HAIRC[sp.hc%HAIRC.length], col=COLORS[sp.oc%COLORS.length][2], o=outfitOf(sp.ou);
+  const g=new THREE.Group(), girl=sp.bd===1, P0=PROF[girl?1:0], skin=SKINS[sp.sk%SKINS.length], hair=HAIRC[sp.hc%HAIRC.length], col=COLORS[sp.oc%COLORS.length][2], o=outfitOf(sp.ou), obx=sp.ob?outfitOf(sp.ob):o, ob=(!o.one&&obx.bot&&!obx.one)?obx:o;
   const B=(sp.oc2>=0&&sp.oc2<COLORS.length)?COLORS[sp.oc2][2]:null, bc=d=>B==null?d:B, texs=[]; g.userData.texs=texs;
   const TB=.2, gold=0xe8b923, body=new THREE.Group(); g.add(body);
-  let sampM=null, top=col, topM=null, topY0=-.02, sleeve="short", pants=null, pantsKind="long", skirt=null, collar=false, shoe=0x8a5a3a, extra=null, tunic=null, trim=gold;
+  let extraB=null, sampM=null, top=col, topM=null, topY0=-.02, sleeve="short", pants=null, pantsKind="long", skirt=null, collar=false, shoe=0x8a5a3a, extra=null, tunic=null, trim=gold;
   const navy=0x1f3a73;
-  switch(o.id){
+  const run=id=>{ top=col; topM=null; topY0=-.02; sleeve="short"; pants=null; pantsKind="long"; skirt=null; collar=false; shoe=0x8a5a3a; extra=null; tunic=null; trim=gold; sampM=null;
+  switch(id){
     case "tee": pants=bc(girl?0x6a8fc4:0x3f64a0); pantsKind="short"; shoe=0xf4f4f4; break;
     case "hoodie": sleeve="long"; pants=bc(0x5a6272); topY0=-.05; extra="hood"; shoe=0xf4f4f4; break;
     case "sport": pants=bc(0x2a2a2a); pantsKind="short"; extra="sport"; shoe=0xf4f4f4; break;
@@ -167,7 +179,10 @@ function buildAvatar(sp){
     case "sabai": pants=bc(0x8a2f9b); pantsKind="wide"; extra="sabai"; shoe=0xc9a24a; break;
     case "qipao": topM=patMat("floral",col,texs); collar=true; extra="frog"; skirt={hem:-.15,r:.19,c:topM,slit:true}; topY0=.1; shoe=0xb22a2a; trim=bc(gold); break;
     case "tang": topM=patMat("brocade",col,texs); sleeve="long"; collar=true; extra="frog"; pants=bc(0x2a2a2a); topY0=-.05; shoe=0x2a2a2a; break;
-    case "hanfu": sleeve="wide"; collar=true; extra="hanfu"; skirt={hem:-.17,r:.235,c:bc(0xf4f4f4)}; topY0=.1; shoe=0xb22a2a; break; }
+    case "hanfu": sleeve="wide"; collar=true; extra="hanfu"; skirt={hem:-.17,r:.235,c:bc(0xf4f4f4)}; topY0=.1; shoe=0xb22a2a; break; } };
+  run(o.id); extraB=extra;
+  if(ob!==o){ const T={top,topM,topY0,sleeve,collar,extra,tunic,trim}; run(ob.id); extraB=extra; ({top,topM,topY0,sleeve,collar,extra,tunic,trim}=T); if(skirt){ topY0=Math.max(topY0,.07); tunic=null; } }
+  if(sp.shc>=0&&sp.shc<COLORS.length) shoe=COLORS[sp.shc][2];
   const TOP=topM||top;
   g.userData.stride = (skirt&&skirt.hem<-.14)||pantsKind==="wide" ? .5 : 1;
   const chest=new THREE.Group(); chest.position.y=TB; body.add(chest);
@@ -177,7 +192,10 @@ function buildAvatar(sp){
     H.add(seg(.062,.056,.11,skin)); if(pants&&pantsKind!=="short") H.add(wide?seg(.105,.1,.11,pants):seg(.07,.064,.11,pants)); else if(pants) H.add(seg(.076,.074,.085,pants));
     const K=new THREE.Group(); K.position.y=-.11; H.add(K);
     K.add(seg(.056,.05,.1,skin)); if(pants&&pantsKind!=="short") K.add(wide?seg(.1,.095,.098,pants):seg(.064,.058,.098,pants)); if(wide) K.add(cyl(.097,.097,.014,gold,0,-.09,0,16));
-    K.add(ell(.066,.044,.092,shoe,0,-.086,.026,16,12)); if(["tee","school","sport","hoodie"].includes(o.id)) K.add(ell(.058,.012,.082,0xf1f1f1,0,-.123,.028,12,6));
+    const st=sp.sht||0;
+    if(st===3){ K.add(ell(.058,.034,.088,skin,0,-.09,.026,14,10)); K.add(ell(.064,.01,.094,shoe,0,-.122,.026,14,6)); K.add(bx(.12,.012,.016,shoe,0,-.07,.03)); K.add(bx(.01,.04,.05,shoe,.0,-.08,-.03)); }
+    else { if(st===2){ K.add(seg(.062,.058,.062,shoe,14)); K.children[K.children.length-1].position.y=-.034; } K.add(ell(.066,.044,.092,shoe,0,-.086,.026,16,12));
+      if(st===1||(st===0&&["tee","school","sport","hoodie"].includes(ob.id))){ K.add(ell(.058,.012,.082,0xf1f1f1,0,-.123,.028,12,6)); if(st===1) K.add(ell(.05,.03,.04,0xf4f4f4,0,-.1,.074,10,8)); } }
     body.add(H); legs.push(H); knees.push(K); });
   /* hips, trousers, garment */
   if(pants) chest.add(lathe([[0,-.045],[.115,-.045],[.16,.015],[.168,.07],[.155,.12],[.14,.13+(o.id==="overalls"?.1:0)]],pants,.86,26));
@@ -191,13 +209,14 @@ function buildAvatar(sp){
     if(skirt.pleat) for(let i=0;i<16;i++){ const a=i/16*PI*2; chest.add(bx(.005,.1,.005,0x16305f,Math.sin(a)*r*.96,hm+.055,Math.cos(a)*r*.96*.92)); } }
   const w14=sample(P0,.14);
   if(extra==="sash") chest.add(lathe([[w14+.016,.152],[w14+.016,.118]],bc(0xf4f4f4),.88,28));
-  if(extra==="samping"){ chest.add(lathe([[.17,.06],[.19,-.01],[.205,-.095],[.19,-.12]],sampM||bc(0xc0392b),.88,28)); chest.add(lathe([[.192,-.005],[.195,-.02]],gold,.88,28)); }
+  if(extraB==="samping"){ chest.add(lathe([[.17,.06],[.19,-.01],[.205,-.095],[.19,-.12]],sampM||bc(0xc0392b),.88,28)); chest.add(lathe([[.192,-.005],[.195,-.02]],gold,.88,28)); }
   if(extra==="sport"){ chest.add(lathe([[sample(P0,.2)+.014,.215],[sample(P0,.17)+.014,.185]],0xf4f4f4,.86,28)); chest.add(ell(.035,.04,.012,0xf4f4f4,0,.15,.145,10,8)); }
   if(extra==="bib"){ chest.add(bx(.2,.16,.03,col,0,.17,.12)); [-1,1].forEach(s=>{ const st=bx(.034,.2,.02,col,s*.075,.255,.088); st.rotation.x=-.3; chest.add(st); chest.add(ell(.014,.014,.01,gold,s*.075,.19,.14,8,6)); }); }
   if(extra==="hood"){ chest.add(ell(.13,.07,.07,TOP,0,.285,-.1,16,10)); const dr=bx(.012,.07,.01,0xf4f4f4,.04,.23,.147); chest.add(dr); chest.add(bx(.012,.07,.01,0xf4f4f4,-.04,.23,.147)); if(o.id==="hoodie") chest.add(bx(.19,.07,.02,top,0,.04,.14)); else [.2,.14,.08].forEach(y=>chest.add(ell(.014,.014,.01,gold,0,y,.147,8,6))); }
   if(extra==="aodai"){ [0,1,2,3].forEach(i=>chest.add(ell(.011,.011,.008,gold,.06-i*.015,.25-i*.05,.13,8,6))); }
   if(extra==="barong"){ [-1,1].forEach(s=>chest.add(bx(.028,.24,.01,0xfffbe8,s*.03,.14,.148))); }
-  if(extra==="sabai"){ const sb=bx(.05,.4,.012,gold,0,.17,.138); sb.rotation.z=.85; chest.add(sb); chest.add(lathe([[.16,.07],[.165,.04]],gold,.86,24)); }
+  if(extra==="sabai"){ const sb=bx(.05,.4,.012,gold,0,.17,.138); sb.rotation.z=.85; chest.add(sb); }
+  if(extraB==="sabai") chest.add(lathe([[.16,.07],[.165,.04]],gold,.86,24));
   if(extra==="hanfu"){ chest.add(lathe([[w14+.018,.19],[w14+.018,.1]],0xc0141d,.9,28)); [-1,1].forEach(s=>{ const v=bx(.022,.14,.01,0xf4f4f4,s*.034,.245,.134); v.rotation.z=-s*.5; chest.add(v); }); }
   if(collar) chest.add(cyl(.066,.074,.034,TOP,0,.295,0,20,true));
   if(extra==="tie"&&!girl){ chest.add(bx(.04,.1,.012,0xc0141d,0,.19,.148)); chest.add(ell(.026,.022,.014,0xc0141d,0,.255,.142)); }
@@ -213,32 +232,35 @@ function buildAvatar(sp){
   const hemBand=(y0,c)=>chest.add(lathe([[sample(P0,y0)+.0105,y0+.024],[sample(P0,y0)+.0125,y0]],c,.86,28));
   const cuffsAt=cuffC=>cuffC;
   let cuffC=sh(base,.78), hemC=sh(base,.78);
-  switch(o.id){
-    case "tee": chest.add(cyl(.066,.072,.022,sh(base,.72),0,.298,0,20,true)); hemBand(topY0,sh(base,.82));
-      chest.add(ell(.04,.04,.01,WH,0,.17,fz(.17)+.003,14,10)); chest.add(ell(.022,.022,.006,0xf7d117,0,.17,fz(.17)+.01,10,6)); [-1,1].forEach(s=>chest.add(bx(.04,.035,.008,sh(pants,.8),s*.07,.095,.141))); break;
-    case "hoodie": hemBand(topY0,sh(base,.8)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.07,.022,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; rim.scale.y=.9; chest.add(rim); } cuffC=sh(base,.8); break;
-    case "sport": chest.add(lathe([[sample(P0,.3)+.012,.3],[sample(P0,.26)+.012,.26]],WH,.86,24)); [-1,1].forEach(s=>{ chest.add(bx(.012,.13,.06,WH,s*.162,.05,0)); }); cuffC=WH; hemC=WH; hemBand(topY0,WH); chest.add(bx(.05,.012,.01,0xd62828,0,.215,fz(.215)+.004)); break;
-    case "overalls": pocket(0,.15,sh(col,.85),.07,.055); chest.add(bx(.06,.006,.006,0xf4f4f4,0,.168,fz(.15)+.012)); hemC=sh(base,.78); break;
-    case "raincoat": [.24,.16,.08].forEach(y=>btn(y,0,0xf4f4f4,.012)); btn(-.03,0,0xf4f4f4,.013,.178); [-1,1].forEach(s=>chest.add(bx(.07,.035,.014,sh(top,.85),s*.09,-.035,.172))); chest.add(lathe([[tunic.r+.003,tunic.hem+.035],[tunic.r+.005,tunic.hem+.014]],0xf4f4f4,.9,30)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.075,.026,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; chest.add(rim); } cuffC=sh(base,.8); break;
-    case "school": pocket(.075,.17,girl?0xf4f4f4:0xf4f4f4,.05,.045); chest.add(ell(.012,.012,.006,gold,.075,.175,fz(.17)+.01,8,6)); flaps(0xdddddd); [.27,.22].forEach(y=>btn(y,0,0xcccccc,.009)); hemBand(topY0,0xe2e2e2); hemC=navy; cuffC=navy;
-      if(!girl){ chest.add(lathe([[.159,.128],[.161,.105]],0x2a2a2a,.86,24)); chest.add(bx(.03,.026,.01,gold,0,.116,.143)); } break;
-    case "shirt": vline(0,.0,.29,sh(base,.72),.007); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,sh(base,.55),.009)); pocket(.07,.18,sh(base,.9),.05,.05); flaps(sh(base,1.12)); hemBand(topY0,sh(base,.85)); cuffC=sh(base,.72); break;
-    case "dress": { flaps(WH); [.27,.225].forEach(y=>btn(y,0,WH,.01)); const bw=w14=>0; chest.add(ell(.04,.028,.014,WH,-.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.04,.028,.014,WH,.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.016,.016,.012,sh(WH,.85),0,.135,fz(.14)+.016,8,6)); chest.add(lathe([[skirt.r+.004,skirt.hem+.03],[skirt.r+.006,skirt.hem]],WH,.92,32)); } hemC=WH; break;
-    case "skirtset": flaps(sh(base,1.1)); vline(0,.07,.29,sh(base,.78),.006); [.26,.2,.14].forEach(y=>btn(y,0,WH,.009)); chest.add(ell(.034,.022,.012,0xc0141d,-.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.034,.022,.012,0xc0141d,.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.014,.014,.01,0x9a0f17,0,.282,fz(.28)+.016,8,6));
-      chest.add(lathe([[sample(P0,.16)+.018,.16],[sample(P0,.14)+.019,.135]],sh(skirt.c,.7),.9,28)); chest.add(lathe([[skirt.r+.004,skirt.hem+.02],[skirt.r+.005,skirt.hem]],0xf4f4f4,.92,32)); hemC=sh(base,.8); break;
-    case "kurung": chest.add(cyl(.068,.075,.014,gold,0,.289,0,20,true)); chest.add(lathe([[tunic.r+.003,tunic.hem+.03],[tunic.r+.005,tunic.hem]],gold,.9,30)); [.2,.14,.08].forEach(y=>btn(y,0,gold,.008,.18)); cuffC=gold; hemC=gold; break;
-    case "melayu": [.275,.245].forEach(y=>btn(y,0,gold,.009)); chest.add(cyl(.07,.076,.012,gold,0,.306,0,20,true)); vline(0,.06,.3,sh(base,.8),.006); cuffC=gold; break;
-    case "batik": vline(0,.0,.29,0xffffff,.006); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,0xf1e6c8,.009)); pocket(.07,.18,sh(col,.75),.05,.05); chest.add(cyl(.068,.076,.036,sh(col,.6),0,.296,0,20,true)); cuffC=sh(col,.6); break;
-    case "aodai": chest.add(cyl(.068,.076,.016,gold,0,.29,0,20,true)); { const d=bx(.006,.2,.006,gold,0,0,0); for(let i=0;i<9;i++){ const t=i/8, y=.28-t*.28, xx=.045+t*.095; chest.add(bx(.012,.012,.006,gold,xx,y,fz(y)+.002)); } }
+  const details=(id,PT,PB)=>{
+  switch(id){
+    case "tee": if(PT){ chest.add(cyl(.066,.072,.022,sh(base,.72),0,.298,0,20,true)); hemBand(topY0,sh(base,.82));
+      chest.add(ell(.04,.04,.01,WH,0,.17,fz(.17)+.003,14,10)); chest.add(ell(.022,.022,.006,0xf7d117,0,.17,fz(.17)+.01,10,6)); } if(PB&&pants) [-1,1].forEach(s=>chest.add(bx(.04,.035,.008,sh(pants,.8),s*.07,.095,.141))); break;
+    case "hoodie": if(!PT) break; hemBand(topY0,sh(base,.8)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.07,.022,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; rim.scale.y=.9; chest.add(rim); } cuffC=sh(base,.8); break;
+    case "sport": if(PB&&pants) [-1,1].forEach(s=>{ chest.add(bx(.012,.13,.06,WH,s*.162,.05,0)); }); if(PT){ chest.add(lathe([[sample(P0,.3)+.012,.3],[sample(P0,.26)+.012,.26]],WH,.86,24)); cuffC=WH; hemC=WH; hemBand(topY0,WH); chest.add(bx(.05,.012,.01,0xd62828,0,.215,fz(.215)+.004)); } break;
+    case "overalls": if(!PT) break; pocket(0,.15,sh(col,.85),.07,.055); chest.add(bx(.06,.006,.006,0xf4f4f4,0,.168,fz(.15)+.012)); hemC=sh(base,.78); break;
+    case "raincoat": if(!PT) break; [.24,.16,.08].forEach(y=>btn(y,0,0xf4f4f4,.012)); btn(-.03,0,0xf4f4f4,.013,.178); [-1,1].forEach(s=>chest.add(bx(.07,.035,.014,sh(top,.85),s*.09,-.035,.172))); chest.add(lathe([[tunic.r+.003,tunic.hem+.035],[tunic.r+.005,tunic.hem+.014]],0xf4f4f4,.9,30)); { const rim=new THREE.Mesh(new THREE.TorusGeometry(.075,.026,10,24),M(top)); rim.position.set(0,.285,.012); rim.rotation.x=PI/2; chest.add(rim); } cuffC=sh(base,.8); break;
+    case "school": if(PT){ pocket(.075,.17,0xf4f4f4,.05,.045); chest.add(ell(.012,.012,.006,gold,.075,.175,fz(.17)+.01,8,6)); flaps(0xdddddd); [.27,.22].forEach(y=>btn(y,0,0xcccccc,.009)); hemBand(topY0,0xe2e2e2); hemC=navy; cuffC=navy; }
+      if(PB&&!girl){ chest.add(lathe([[.159,.128],[.161,.105]],0x2a2a2a,.86,24)); chest.add(bx(.03,.026,.01,gold,0,.116,.143)); } break;
+    case "shirt": if(!PT) break; vline(0,.0,.29,sh(base,.72),.007); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,sh(base,.55),.009)); pocket(.07,.18,sh(base,.9),.05,.05); flaps(sh(base,1.12)); hemBand(topY0,sh(base,.85)); cuffC=sh(base,.72); break;
+    case "dress": if(!PT) break; { flaps(WH); [.27,.225].forEach(y=>btn(y,0,WH,.01)); const bw=w14=>0; chest.add(ell(.04,.028,.014,WH,-.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.04,.028,.014,WH,.04,.135,fz(.14)+.012,10,8)); chest.add(ell(.016,.016,.012,sh(WH,.85),0,.135,fz(.14)+.016,8,6)); chest.add(lathe([[skirt.r+.004,skirt.hem+.03],[skirt.r+.006,skirt.hem]],WH,.92,32)); } hemC=WH; break;
+    case "skirtset": if(PT){ flaps(sh(base,1.1)); vline(0,.07,.29,sh(base,.78),.006); [.26,.2,.14].forEach(y=>btn(y,0,WH,.009)); chest.add(ell(.034,.022,.012,0xc0141d,-.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.034,.022,.012,0xc0141d,.032,.282,fz(.28)+.012,10,8)); chest.add(ell(.014,.014,.01,0x9a0f17,0,.282,fz(.28)+.016,8,6)); hemC=sh(base,.8); }
+      if(PB&&skirt){ chest.add(lathe([[sample(P0,.16)+.018,.16],[sample(P0,.14)+.019,.135]],sh(skirt.c,.7),.9,28)); chest.add(lathe([[skirt.r+.004,skirt.hem+.02],[skirt.r+.005,skirt.hem]],0xf4f4f4,.92,32)); } break;
+    case "kurung": if(!PT) break; chest.add(cyl(.068,.075,.014,gold,0,.289,0,20,true)); chest.add(lathe([[tunic.r+.003,tunic.hem+.03],[tunic.r+.005,tunic.hem]],gold,.9,30)); [.2,.14,.08].forEach(y=>btn(y,0,gold,.008,.18)); cuffC=gold; hemC=gold; break;
+    case "melayu": if(!PT) break; [.275,.245].forEach(y=>btn(y,0,gold,.009)); chest.add(cyl(.07,.076,.012,gold,0,.306,0,20,true)); vline(0,.06,.3,sh(base,.8),.006); cuffC=gold; break;
+    case "batik": if(!PT) break; vline(0,.0,.29,0xffffff,.006); [.27,.21,.15,.09,.03].forEach(y=>btn(y,0,0xf1e6c8,.009)); pocket(.07,.18,sh(col,.75),.05,.05); chest.add(cyl(.068,.076,.036,sh(col,.6),0,.296,0,20,true)); cuffC=sh(col,.6); break;
+    case "aodai": if(!PT) break; chest.add(cyl(.068,.076,.016,gold,0,.29,0,20,true)); { const d=bx(.006,.2,.006,gold,0,0,0); for(let i=0;i<9;i++){ const t=i/8, y=.28-t*.28, xx=.045+t*.095; chest.add(bx(.012,.012,.006,gold,xx,y,fz(y)+.002)); } }
       [-1,1].forEach(s=>chest.add(bx(.004,.11,.1,sh(base,.75),s*.2,-.04,0))); chest.add(lathe([[tunic.r+.002,tunic.hem+.02],[tunic.r+.003,tunic.hem]],gold,.9,30)); cuffC=gold; break;
-    case "barong": [.27,.21,.15,.09].forEach(y=>btn(y,0,sh(base,.7),.008)); { const dots=[.26,.2,.14,.08,.02]; [-1,1].forEach(s=>dots.forEach(y=>chest.add(ell(.007,.007,.005,0xe8d9a8,s*.03,y,fz(y)+.006,6,5)))); } chest.add(cyl(.068,.076,.03,sh(base,.9),0,.296,0,20,true)); hemBand(-.06,sh(base,.82)); cuffC=sh(base,.85); break;
-    case "longyi": flaps(sh(base,1.12)); [.27,.21,.15].forEach(y=>btn(y,0,WH,.009)); chest.add(ell(.06,.04,.03,sh(bc(0x2f7a6b),.8),-.03,.11,.168,12,8)); chest.add(ell(.05,.035,.03,0xe8b923,.045,.1,.17,10,8)); chest.add(lathe([[skirt.r+.004,skirt.hem+.04],[skirt.r+.006,skirt.hem]],0x16302b,.92,32)); hemC=sh(base,.8); break;
-    case "sabai": { const nk=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,24),M(gold)); nk.position.set(0,.285,.012); nk.rotation.x=PI/2; nk.scale.y=.9; chest.add(nk); chest.add(ell(.014,.022,.01,0xc0141d,0,.255,fz(.26)+.01,8,6)); chest.add(bx(.08,.17,.012,sh(pants,1.15),0,.0,.152)); chest.add(bx(.084,.012,.014,gold,0,-.085,.152)); chest.add(bx(.012,.17,.014,gold,-.04,.0,.152)); chest.add(bx(.012,.17,.014,gold,.04,.0,.152)); hemBand(topY0,gold); cuffC=gold; hemC=gold; } break;
-    case "qipao": { [-1,1,0].forEach((s,i)=>{}); for(let i=0;i<4;i++){ const t=i/3, y=.28-t*.15, xx=.03+t*.1; chest.add(ell(.015,.015,.009,trim,xx,y,fz(y)+.004,8,6)); const kn=new THREE.Mesh(new THREE.TorusGeometry(.016,.004,6,10),M(trim)); kn.position.set(xx+.018,y,fz(y)+.004); chest.add(kn); } chest.add(lathe([[skirt.r+.003,skirt.hem+.03],[skirt.r+.005,skirt.hem]],trim,.92,32)); cuffC=trim; hemC=trim; } break;
-    case "tang": for(let i=0;i<5;i++){ const y=.275-i*.06; chest.add(ell(.014,.014,.01,gold,0,y,fz(y)+.004,8,6)); [-1,1].forEach(s=>{ const lp=new THREE.Mesh(new THREE.TorusGeometry(.013,.003,6,10),M(gold)); lp.position.set(s*.02,y,fz(y)+.004); chest.add(lp); }); } chest.add(cyl(.068,.076,.03,sh(col,.7),0,.296,0,20,true)); hemBand(topY0,sh(col,.7)); cuffC=sh(col,.7); break;
-    case "hanfu": { const v=(c,off,w)=>[-1,1].forEach(s=>{ const b=bx(w,.17,.008,c,s*(.04+off),.235,fz(.235)+.004+off*.1); b.rotation.z=-s*.5; chest.add(b); }); v(WH,.004,.026); v(sh(col,.8),.012,.014); v(gold,.02,.008);
+    case "barong": if(!PT) break; [.27,.21,.15,.09].forEach(y=>btn(y,0,sh(base,.7),.008)); { const dots=[.26,.2,.14,.08,.02]; [-1,1].forEach(s=>dots.forEach(y=>chest.add(ell(.007,.007,.005,0xe8d9a8,s*.03,y,fz(y)+.006,6,5)))); } chest.add(cyl(.068,.076,.03,sh(base,.9),0,.296,0,20,true)); hemBand(-.06,sh(base,.82)); cuffC=sh(base,.85); break;
+    case "longyi": if(PT){ flaps(sh(base,1.12)); [.27,.21,.15].forEach(y=>btn(y,0,WH,.009)); hemC=sh(base,.8); }
+      if(PB&&skirt){ chest.add(ell(.06,.04,.03,sh(bc(0x2f7a6b),.8),-.03,.11,.168,12,8)); chest.add(ell(.05,.035,.03,0xe8b923,.045,.1,.17,10,8)); chest.add(lathe([[skirt.r+.004,skirt.hem+.04],[skirt.r+.006,skirt.hem]],0x16302b,.92,32)); } break;
+    case "sabai": { if(PT){ const nk=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,24),M(gold)); nk.position.set(0,.285,.012); nk.rotation.x=PI/2; nk.scale.y=.9; chest.add(nk); chest.add(ell(.014,.022,.01,0xc0141d,0,.255,fz(.26)+.01,8,6)); hemBand(topY0,gold); cuffC=gold; hemC=gold; } if(PB&&pants){ chest.add(bx(.08,.17,.012,sh(pants,1.15),0,.0,.152)); chest.add(bx(.084,.012,.014,gold,0,-.085,.152)); chest.add(bx(.012,.17,.014,gold,-.04,.0,.152)); chest.add(bx(.012,.17,.014,gold,.04,.0,.152)); } } break;
+    case "qipao": if(!PT) break; { [-1,1,0].forEach((s,i)=>{}); for(let i=0;i<4;i++){ const t=i/3, y=.28-t*.15, xx=.03+t*.1; chest.add(ell(.015,.015,.009,trim,xx,y,fz(y)+.004,8,6)); const kn=new THREE.Mesh(new THREE.TorusGeometry(.016,.004,6,10),M(trim)); kn.position.set(xx+.018,y,fz(y)+.004); chest.add(kn); } chest.add(lathe([[skirt.r+.003,skirt.hem+.03],[skirt.r+.005,skirt.hem]],trim,.92,32)); cuffC=trim; hemC=trim; } break;
+    case "tang": if(!PT) break; for(let i=0;i<5;i++){ const y=.275-i*.06; chest.add(ell(.014,.014,.01,gold,0,y,fz(y)+.004,8,6)); [-1,1].forEach(s=>{ const lp=new THREE.Mesh(new THREE.TorusGeometry(.013,.003,6,10),M(gold)); lp.position.set(s*.02,y,fz(y)+.004); chest.add(lp); }); } chest.add(cyl(.068,.076,.03,sh(col,.7),0,.296,0,20,true)); hemBand(topY0,sh(col,.7)); cuffC=sh(col,.7); break;
+    case "hanfu": if(!PT) break; { const v=(c,off,w)=>[-1,1].forEach(s=>{ const b=bx(w,.17,.008,c,s*(.04+off),.235,fz(.235)+.004+off*.1); b.rotation.z=-s*.5; chest.add(b); }); v(WH,.004,.026); v(sh(col,.8),.012,.014); v(gold,.02,.008);
       chest.add(bx(.1,.026,.012,0xc0141d,0,.14,fz(.14)+.012)); [-1,1].forEach(s=>{ const rb=bx(.018,.14,.008,0xc0141d,s*.03,.04,fz(.14)+.01); rb.rotation.z=s*.15; chest.add(rb); chest.add(bx(.018,.012,.01,gold,s*.034,-.025,fz(.14)+.012)); });
-      chest.add(lathe([[skirt.r+.003,skirt.hem+.045],[skirt.r+.005,skirt.hem]],col,.92,32)); cuffC=0xc0141d; } break; }
+      chest.add(lathe([[skirt.r+.003,skirt.hem+.045],[skirt.r+.005,skirt.hem]],col,.92,32)); cuffC=0xc0141d; } break; } };
+  details(o.id,true,o===ob); if(ob!==o) details(ob.id,false,true);
   g.userData.detail=true;
   /* arms: short and plump with mitten hands */
   const arms=[], elbows=[], wsl=sleeve==="wide";
@@ -253,7 +275,7 @@ function buildAvatar(sp){
     body.add(S); arms.push(S); elbows.push(E); });
   /* the big round head */
   const head=new THREE.Group(); head.position.y=.745; body.add(head);
-  const hx=.245, hy=.215, hz=.225, hg=new THREE.SphereGeometry(1,36,26), pa=hg.attributes.position;
+  const fwS=[1,1.07,.94][sp.fw||0], hx=.245*fwS, hy=.215, hz=.225, hg=new THREE.SphereGeometry(1,36,26), pa=hg.attributes.position;
   for(let i=0;i<pa.count;i++){ let X=pa.getX(i),Y=pa.getY(i),Z=pa.getZ(i); if(Y<0){ const k=1-.13*Math.pow(-Y,1.6); X*=k; Z*=k; } pa.setXYZ(i,X*hx,Y*hy,Z*hz); }
   hg.computeVertexNormals();
   const tex=faceTex(sp,skin,hair); g.userData.tex=tex;
@@ -319,44 +341,65 @@ function avTick(t){ const o=isles[HOME_I]; if(o&&!av){ avSpawn(); st.lastT=t; re
   av.position.set(st.x, terrainH(o.sh,st.x,st.z)+.02, st.z); }
 
 /* ---------------------------------------------------------------- the dressing-up panel (the 「小人」 tab on My island) */
-let cat="outfit";
-const CATS=[["body","体型","Body"],["skin","肤色","Skin"],["face","表情","Face"],["hair","发型","Hair"],["hairc","发色","Hair colour"],["outfit","服装","Outfit"],["color","颜色","Colour"],["color2","搭配","Match"],["acc","配饰","Accessories"],["name","名字","Name"]];
-function sentence(sp){ const o=outfitOf(sp.ou), c=COLORS[sp.oc%COLORS.length], acc=(sp.ac||[]).map(a=>ACCS.find(x=>x[0]===a)).filter(Boolean);
-  const lat=n=>/[A-Za-z]/.test(n)?` ${n}`:n, B=o.bt&&COLORS[(sp.oc2>=0&&sp.oc2<COLORS.length)?sp.oc2:BDEF[o.id]];
-  const worn=`一${o.mw}${c[0]}的${lat(o.zh)}`+(B?`和一${o.bt[0]}${B[0]}的${lat(o.bt[1])}`:"");
-  const enMain=o.zh==="上衣"?"top":o.en.replace(/ \(.*\)/,"").toLowerCase();
-  const en=`${c[1]} ${enMain}`+(B?` and ${B[1]} ${o.bt[2]}`:"");
+let cat="set";
+const CATS=[["set","套装","Sets"],["top","上衣","Top"],["bottom","下装","Bottom"],["shoes","鞋","Shoes"],["color","颜色","Colour"],["acc","配饰","Accessories"],["face","脸","Face"],["hair","头发","Hair"],["name","名字","Name"]];
+/* default colour (index into COLORS) of each outfit's second piece, shown in the sentence when the player has not picked one */
+const BDEF={tee:4,hoodie:10,sport:11,overalls:8,school:4,shirt:11,dress:8,skirtset:10,melayu:0,batik:11,aodai:8,barong:11,longyi:3,sabai:5,tang:11,hanfu:8};
+/* the name of an outfit's second piece */
+const botName=(o,sp)=>o.id==="school"?(sp.bd===1?["条","裙子","skirt"]:["条","短裤","shorts"]):o.bt;
+function parts(sp){ const o=outfitOf(sp.ou), bx0=sp.ob?outfitOf(sp.ob):o, ob=(!o.one&&bx0.bot&&!bx0.one)?bx0:o; return {o,ob}; }
+function sentence(sp){ const {o,ob}=parts(sp), c=COLORS[sp.oc%COLORS.length], acc=(sp.ac||[]).map(a=>ACCS.find(x=>x[0]===a)).filter(Boolean);
+  const lat=n=>/[A-Za-z]/.test(n)?` ${n}`:n, mixed=ob!==o, bn=botName(ob,sp);
+  const B=bn&&COLORS[(sp.oc2>=0&&sp.oc2<COLORS.length)?sp.oc2:(BDEF[ob.id]==null?0:BDEF[ob.id])];
+  const tz=mixed&&o.tz?o.tz:[o.mw,o.zh];
+  const worn=`一${tz[0]}${c[0]}的${lat(tz[1])}`+(B?`和一${bn[0]}${B[0]}的${lat(bn[1])}`:"");
+  const enMain=(mixed&&o.tz)?"school top":o.zh==="上衣"?"top":o.en.replace(/ \(.*\)/,"").toLowerCase();
+  const en=`${c[1]} ${enMain}`+(B?` and ${B[1]} ${bn[2]}`:"");
   return {zh:`我穿${worn}${acc.length?`，戴${acc.map(a=>a[1]).join("、")}`:""}。`, en:`I'm wearing a ${en}${acc.length?` and ${acc.map(a=>a[2].toLowerCase()).join(", ")}`:""}.`}; }
-/* default second colour (index into COLORS) shown in the sentence when the player has not picked one */
-const BDEF={tee:4,hoodie:10,sport:11,overalls:8,shirt:11,dress:8,skirtset:10,melayu:0,batik:11,aodai:8,barong:11,longyi:3,sabai:5,tang:11,hanfu:8};
 function sw(color,on,attr){ return `<button type="button" class="avsw ${on?"on":""}" ${attr} style="background:#${color.toString(16).padStart(6,"0")}" aria-label="颜色"></button>`; }
+const opt=(on,attr,zh,en)=>`<button type="button" class="avopt ${on?"on":""}" ${attr}>${T(zh,en)}</button>`;
+const hx=c=>"#"+c.toString(16).padStart(6,"0");
+const cSw=(k,cur)=>COLORS.map(([zh,en,c],i)=>`<button type="button" class="avsw big ${cur===i?"on":""}" data-${k}="${i}" style="background:${hx(c)}" aria-label="${zh}"><span ${c===0xf4f4f4||c===0xf1e6c8||c===0xf7d117?'style="color:#333;text-shadow:none"':''}>${zh}</span></button>`).join("");
+const gp=(zh,en)=>`<div class="avgrp">${zh} <span class=ui-en>${en}</span></div>`;
+function outfitBtn(o,attr,on,name,sub){ const ok=unlocked(o), nt=needText(o); return `<button type="button" class="avopt ${on?"on":""} ${ok?"":"lock"}" ${attr}>${ok?"":ICON("ic-lock")+" "}<b>${name}</b><small>${sub}</small>${ok?"":`<small class="need">${nt[0]}</small>`}</button>`; }
 window.avatarView=function(view){
-  const sp=spec(), s=sentence(sp), free=state.teacher;
+  const sp=spec(), s=sentence(sp), {o,ob}=parts(sp);
   const catBar=`<div class="cats avcats" role="group">${CATS.map(([k,zh,en])=>`<button type="button" class="cat" data-cat="${k}" aria-pressed="${cat===k}"><b>${zh}</b><span class=ui-en>${en}</span></button>`).join("")}</div>`;
+  const groups=[...new Set(OUTFITS.map(x=>x.g))];
+  const grid=(list,mk)=>groups.map(gn=>{ const l=list.filter(x=>x.g===gn); return l.length?`${gp(gn,"")}<div class="avrow">${l.map(mk).join("")}</div>`:""; }).join("");
+  const en0=x=>x.en.replace(/ \(.*\)/,"");
   let opts="";
-  if(cat==="body") opts=`<div class="avrow">${[["男孩","Boy"],["女孩","Girl"]].map(([zh,en],i)=>`<button type="button" class="avopt ${sp.bd===i?"on":""}" data-bd="${i}">${T(zh,en)}</button>`).join("")}</div>`;
-  else if(cat==="face") opts=`<div class="avrow">${[["微笑","Smile"],["大笑","Big smile"],["平静","Calm"]].map(([zh,en],i)=>`<button type="button" class="avopt ${sp.fc===i?"on":""}" data-fc="${i}">${T(zh,en)}</button>`).join("")}</div>`;
-  else if(cat==="skin") opts=`<div class="avrow">${SKINS.map((c,i)=>sw(c,sp.sk===i,`data-sk="${i}"`)).join("")}</div>`;
-  else if(cat==="hair") opts=`<div class="avrow">${HAIRS.map(([id,zh,en],i)=>`<button type="button" class="avopt ${sp.hs===i?"on":""}" data-hs="${i}">${T(zh,en)}</button>`).join("")}</div>`;
-  else if(cat==="hairc") opts=`<div class="avrow">${HAIRC.map((c,i)=>sw(c,sp.hc===i,`data-hc="${i}"`)).join("")}</div>`;
-  else if(cat==="color"||cat==="color2"){ const k=cat==="color"?"oc":"oc2", cur=sp[k], o=outfitOf(sp.ou); const sws=COLORS.map(([zh,en,c],i)=>`<button type="button" class="avsw big ${cur===i?"on":""}" data-${k}="${i}" style="background:#${c.toString(16).padStart(6,"0")}" aria-label="${zh}"><span ${c===0xf4f4f4||c===0xf1e6c8||c===0xf7d117?'style="color:#333;text-shadow:none"':''}>${zh}</span></button>`).join("");
-    opts= cat==="color2"&&!o.bt ? `<p class="sw-msg" style="margin:0">${T("这套衣服只有一种颜色。","This outfit has just one colour.")}</p>` : `${cat==="color2"?`<p class="sw-msg" style="margin:0 0 6px">${T(`选「${o.bt[1]}」的颜色`,`Pick the colour of the ${o.bt[2]}`)}</p><button type="button" class="avopt ${cur<0?"on":""}" data-oc2="-1" style="margin-bottom:6px">${T("默认","Default")}</button>`:""}<div class="avrow">${sws}</div>`; }
-  else if(cat==="outfit"){ const gs=[...new Set(OUTFITS.map(o=>o.g))]; opts=gs.map(gn=>`<div class="avgrp">${gn}</div><div class="avrow">${OUTFITS.filter(o=>o.g===gn).map(o=>{ const ok=unlocked(o), nt=needText(o); return `<button type="button" class="avopt ${sp.ou===o.id?"on":""} ${ok?"":"lock"}" data-ou="${o.id}">${ok?"":ICON("ic-lock")+" "}<b>${o.id==="skirtset"?"上衣+裙子":o.id==="longyi"?"笼基套装":o.zh}</b><small>${o.en.replace(/ \(.*\)/,"")}</small>${ok?"":`<small class="need">${nt[0]}</small>`}</button>`; }).join("")}</div>`).join(""); }
+  if(cat==="set") opts=grid(OUTFITS,x=>outfitBtn(x,`data-set="${x.id}"`,sp.ou===x.id&&!sp.ob,x.id==="skirtset"?"上衣+裙子":x.id==="longyi"?"笼基套装":x.zh,en0(x)));
+  else if(cat==="top") opts=grid(OUTFITS,x=>outfitBtn(x,`data-top="${x.id}"`,sp.ou===x.id,x.tz?x.tz[1]:x.zh,en0(x)+(x.one?" · 连身":"")));
+  else if(cat==="bottom"){ if(o.one) opts=`<p class="sw-msg" style="margin:0 0 8px">${T(`「${o.zh}」是连身的，下装配不换。换成上衣就能自由搭配下装。`,"This outfit is one piece. Pick a top to mix your own bottom.")}</p><button type="button" class="avopt" data-top="tee">${T("换成 T恤","Switch to a T-shirt")}</button>`;
+    else { const bots=OUTFITS.filter(x=>x.bot&&!x.one); opts=`<div class="avrow"><button type="button" class="avopt ${!sp.ob||ob===o?"on":""}" data-bot="">${T("跟上衣一套","Matching")}</button></div>`+grid(bots,x=>{ const bn=botName(x,sp); return outfitBtn(x,`data-bot="${x.id}"`,sp.ob===x.id&&ob===x,bn[1],en0(x)); }); } }
+  else if(cat==="shoes") opts=gp("鞋子样式","Style")+`<div class="avrow">${SHOES.map(([zh,en],i)=>opt((sp.sht||0)===i,`data-sht="${i}"`,zh,en)).join("")}</div>`+gp("鞋子颜色","Colour")+`<div class="avrow">${opt(sp.shc<0,'data-shc="-1"',"默认","Default")}${COLORS.map(([zh,en,c],i)=>sw(c,sp.shc===i,`data-shc="${i}"`)).join("")}</div>`;
+  else if(cat==="color") opts=gp("上衣颜色","Top")+`<div class="avrow">${cSw("oc",sp.oc)}</div>`+(botName(ob,sp)?gp(`${botName(ob,sp)[1]}颜色`,`${botName(ob,sp)[2]} colour`)+`<div class="avrow">${opt(sp.oc2<0,'data-oc2="-1"',"默认","Default")}${cSw("oc2",sp.oc2)}</div>`:"");
   else if(cat==="acc") opts=`<div class="avrow">${ACCS.map(([id,zh,en])=>`<button type="button" class="avopt ${(sp.ac||[]).includes(id)?"on":""}" data-ac="${id}"><b>${zh}</b><small>${en}</small></button>`).join("")}</div>`;
+  else if(cat==="face") opts=gp("体型","Body")+`<div class="avrow">${opt(sp.bd===0,'data-bd="0"',"男孩","Boy")}${opt(sp.bd===1,'data-bd="1"',"女孩","Girl")}</div>`
+    +gp("肤色","Skin")+`<div class="avrow">${SKINS.map((c,i)=>sw(c,sp.sk===i,`data-sk="${i}"`)).join("")}</div>`
+    +gp("脸型","Face shape")+`<div class="avrow">${[["圆脸","Round"],["宽脸","Wide"],["瘦脸","Slim"]].map(([zh,en],i)=>opt((sp.fw||0)===i,`data-fw="${i}"`,zh,en)).join("")}</div>`
+    +gp("眼睛","Eyes")+`<div class="avrow">${[["圆眼","Round"],["大眼","Big"],["笑眼","Smiling"],["困眼","Sleepy"]].map(([zh,en],i)=>opt((sp.es||0)===i,`data-es="${i}"`,zh,en)).join("")}</div>`
+    +`<div class="avrow" style="margin-top:6px">${EYEC.map((c,i)=>sw(c,(sp.ec||0)===i,`data-ec="${i}"`)).join("")}</div>`
+    +gp("眉毛","Brows")+`<div class="avrow">${[["细眉","Thin"],["粗眉","Thick"],["没有","None"]].map(([zh,en],i)=>opt((sp.bw||0)===i,`data-bw="${i}"`,zh,en)).join("")}</div>`
+    +gp("表情","Mouth")+`<div class="avrow">${[["微笑","Smile"],["大笑","Big smile"],["平静","Calm"]].map(([zh,en],i)=>opt(sp.fc===i,`data-fc="${i}"`,zh,en)).join("")}</div>`
+    +gp("雀斑","Freckles")+`<div class="avrow">${opt(!sp.fk,'data-fk="0"',"没有","None")}${opt(!!sp.fk,'data-fk="1"',"有","Some")}</div>`;
+  else if(cat==="hair") opts=gp("发型","Style")+`<div class="avrow">${HAIRS.map(([id,zh,en],i)=>opt(sp.hs===i,`data-hs="${i}"`,zh,en)).join("")}</div>`+gp("发色","Colour")+`<div class="avrow">${HAIRC.map((c,i)=>sw(c,sp.hc===i,`data-hc="${i}"`)).join("")}</div>`;
   else opts=`<div class="row"><input id="avName" class="petin" maxlength="12" value="${esc(sp.nm||"")}" placeholder="给小人取个名字" data-nopy><button class="btn" type="button" id="avNameGo">${T("保存","Save")}</button></div>`;
   setHTML(view, `<div class="avsay"><span data-nopy>${esc(s.zh)}</span><small>${esc(s.en)}</small><button class="btn sm" type="button" id="avSpeak">▶</button></div>${catBar}<div class="avopts">${opts}</div>
     <p class="sw-msg" style="margin:0">${T("在「探索」里点词汇卡、做「今日 5 分钟」收集词，就能解锁更多衣服。","Collect words in Explore and Today's 5 minutes to unlock more outfits.")}</p>`);
   const apply=(patch,say)=>{ state.avatar=Object.assign(spec(),patch); save(); avRebuild(); window.avatarView(view); if(say) speak(sentence(spec()).zh); };
-  view.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ cat=b.dataset.cat; window.avatarView(view); });
-  view.querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>apply({bd:+b.dataset.bd}));
-  view.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>apply({fc:+b.dataset.fc}));
-  view.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>apply({sk:+b.dataset.sk}));
-  view.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>apply({hs:+b.dataset.hs}));
-  view.querySelectorAll("[data-hc]").forEach(b=>b.onclick=()=>apply({hc:+b.dataset.hc}));
-  view.querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>apply({oc:+b.dataset.oc},true));
-  view.querySelectorAll("[data-oc2]").forEach(b=>b.onclick=()=>apply({oc2:+b.dataset.oc2},true));
-  view.querySelectorAll("[data-ou]").forEach(b=>b.onclick=()=>{ const o=outfitOf(b.dataset.ou); if(!unlocked(o)){ toast(o.n?`再多收集一些词（一共 ${o.n} 个），就能解锁。在「探索」和「今日 5 分钟」里收集。`:`先在「探索」里点一下「${o.need}」，收集这个词，就能解锁。`,o.n?`Collect ${o.n} words in Explore and Today's 5 minutes to unlock this.`:`Tap “${o.need}” in Explore to collect it and unlock this.`); return; } apply({ou:o.id},true); });
-  view.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{ const a=b.dataset.ac, cur2=(spec().ac||[]).slice(), i=cur2.indexOf(a); if(i>=0) cur2.splice(i,1); else { if(a==="songkok"||a==="tudung"||a==="nonla"||a==="cap"||a==="strawhat"){ ["songkok","tudung","nonla","cap","strawhat"].forEach(h=>{ const j=cur2.indexOf(h); if(j>=0) cur2.splice(j,1); }); } cur2.push(a); } apply({ac:cur2},true); });
+  const lockedMsg=x=>toast(x.n?`再多收集一些词（一共 ${x.n} 个），就能解锁。在「探索」和「今日 5 分钟」里收集。`:`先在「探索」里点一下「${x.need}」，收集这个词，就能解锁。`,x.n?`Collect ${x.n} words in Explore and Today's 5 minutes to unlock this.`:`Tap “${x.need}” in Explore to collect it and unlock this.`);
+  const on=(sel,f)=>view.querySelectorAll(sel).forEach(b=>b.onclick=()=>f(b));
+  on("[data-cat]",b=>{ cat=b.dataset.cat; window.avatarView(view); });
+  on("[data-set]",b=>{ const x=outfitOf(b.dataset.set); if(!unlocked(x)) return lockedMsg(x); apply({ou:x.id,ob:""},true); });
+  on("[data-top]",b=>{ const x=outfitOf(b.dataset.top); if(!unlocked(x)) return lockedMsg(x); apply({ou:x.id,ob:x.one?"":spec().ob},true); });
+  on("[data-bot]",b=>{ const id=b.dataset.bot; if(!id) return apply({ob:""},true); const x=outfitOf(id); if(!unlocked(x)) return lockedMsg(x); apply({ob:id},true); });
+  [["bd","bd"],["fc","fc"],["fw","fw"],["es","es"],["ec","ec"],["bw","bw"],["fk","fk"],["sk","sk"],["hs","hs"],["hc","hc"],["sht","sht"]].forEach(([k,key])=>on(`[data-${k}]`,b=>apply({[key]:+b.dataset[k]})));
+  on("[data-shc]",b=>apply({shc:+b.dataset.shc},true));
+  on("[data-oc]",b=>apply({oc:+b.dataset.oc},true));
+  on("[data-oc2]",b=>apply({oc2:+b.dataset.oc2},true));
+  on("[data-ac]",b=>{ const a=b.dataset.ac, cur2=(spec().ac||[]).slice(), i=cur2.indexOf(a); if(i>=0) cur2.splice(i,1); else { if(["songkok","tudung","nonla","cap","strawhat"].includes(a)) ["songkok","tudung","nonla","cap","strawhat"].forEach(h=>{ const j=cur2.indexOf(h); if(j>=0) cur2.splice(j,1); }); cur2.push(a); } apply({ac:cur2},true); });
   const sp2=document.getElementById("avSpeak"); if(sp2) sp2.onclick=()=>speak(sentence(spec()).zh);
   const ng=document.getElementById("avNameGo"); if(ng) ng.onclick=()=>{ state.avatar=Object.assign(spec(),{nm:String($("#avName").value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,12)}); save(); toast("名字保存了","Name saved"); };
   rubify(view); };
