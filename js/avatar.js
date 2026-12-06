@@ -105,6 +105,43 @@ function patMat(kind,hex,texs){
   const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; const R={batik:[5,2],songket:[6,1.5],brocade:[5,2.5],floral:[6,2.5],check:[4,1.5]}[kind]||[5,2]; t.repeat.set(R[0],R[1]); t.anisotropy=4; if(THREE.SRGBColorSpace) t.colorSpace=THREE.SRGBColorSpace; texs.push(t);
   return new THREE.MeshStandardMaterial({map:t,roughness:.85,metalness:0,side:THREE.DoubleSide}); }
 
+/* ---------------------------------------------------------------- merging + cartoon outline
+   The figure is built from ~150 little meshes. Rendering that costs ~150 draw calls, which is what hurts phones, not the triangles.
+   So after building, every animated part (head, torso, each arm/leg segment) has its plain-coloured meshes baked into ONE mesh with
+   vertex colours; textured pieces (face, patterns) stay separate. Each mesh then gets an inverted-hull outline for the toon look. */
+let AVMAT=null, AVOUT=null;
+function avMats(){
+  if(!AVMAT){ AVMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,side:THREE.DoubleSide}); AVMAT.userData.shared=true;
+    AVOUT=new THREE.ShaderMaterial({ side:THREE.BackSide, uniforms:{oc:{value:new THREE.Color(0x3b2a2a)},ot:{value:window.AV_OUTLINE_W||1}},
+      vertexShader:`attribute float ow; uniform float ot; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal); float t=(.0075+.0011*(-mv.z))*ow*ot; mv.xyz+=n*t; gl_Position=projectionMatrix*mv; }`,
+      fragmentShader:`uniform vec3 oc; void main(){ gl_FragColor=vec4(oc,1.); }` }); AVOUT.userData.shared=true; }
+  return [AVMAT,AVOUT]; }
+const plain = m => m.isMesh && !m.userData.keep && m.material && !Array.isArray(m.material) && m.material.userData && m.material.userData.shared && !m.material.map;
+function addOutline(grp,mesh){ if(window.AV_OUTLINE===false) return; const g=mesh.geometry; if(!g.attributes.ow){ g.setAttribute("ow",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1),1)); }
+  const ol=new THREE.Mesh(g,avMats()[1]); ol.position.copy(mesh.position); ol.quaternion.copy(mesh.quaternion); ol.scale.copy(mesh.scale); ol.castShadow=false; ol.receiveShadow=false; ol.userData.outline=true; grp.add(ol); }
+function mergeGroup(grp){
+  const meshes=grp.children.filter(plain); const pos=[], nor=[], col=[], ow=[];
+  const v=new THREE.Vector3(), n=new THREE.Vector3(), bb=new THREE.Box3(), sz=new THREE.Vector3();
+  meshes.forEach(m=>{ m.updateMatrix(); const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone(); geo.applyMatrix4(m.matrix);
+    geo.computeBoundingBox(); bb.copy(geo.boundingBox); bb.getSize(sz); const w=Math.min(sz.x,sz.y,sz.z)>=.04?1:0;
+    const P=geo.attributes.position, N=geo.attributes.normal, c=m.material.color;
+    for(let i=0;i<P.count;i++){ pos.push(P.getX(i),P.getY(i),P.getZ(i)); nor.push(N.getX(i),N.getY(i),N.getZ(i)); col.push(c.r,c.g,c.b); ow.push(w); }
+    geo.dispose(); grp.remove(m); m.geometry.dispose(); });
+  if(!pos.length) return;
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3)); g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  const mm=new THREE.Mesh(g,avMats()[0]); mm.castShadow=true; mm.receiveShadow=false; mm.userData.merged=true; grp.add(mm);
+  if(window.AV_OUTLINE!==false){ /* the outline hull only needs the big pieces, not buttons and trims */
+    const op=[], on=[]; for(let i=0;i<ow.length;i+=3){ if(ow[i]){ for(let k=i;k<i+3;k++){ op.push(pos[k*3],pos[k*3+1],pos[k*3+2]); on.push(nor[k*3],nor[k*3+1],nor[k*3+2]); } } }
+    if(op.length){ const og=new THREE.BufferGeometry(); og.setAttribute("position",new THREE.Float32BufferAttribute(op,3)); og.setAttribute("normal",new THREE.Float32BufferAttribute(on,3)); og.setAttribute("ow",new THREE.BufferAttribute(new Float32Array(op.length/3).fill(1),1));
+      const ol=new THREE.Mesh(og,avMats()[1]); ol.castShadow=false; ol.receiveShadow=false; ol.userData.outline=true; grp.add(ol); } } }
+function finalize(g){
+  if(window.AV_MERGE===false) return;
+  const groups=[]; g.traverse(o=>{ if(o.isGroup||o===g) groups.push(o); });
+  groups.forEach(mergeGroup);
+  /* leftover textured meshes (face, patterns) get their own outline */
+  const left=[]; g.traverse(o=>{ if(o.isMesh&&!o.userData.merged&&!o.userData.outline&&o.parent) left.push(o); });
+  left.forEach(o=>addOutline(o.parent,o)); }
+
 function buildAvatar(sp){
   const g=new THREE.Group(), girl=sp.bd===1, P0=PROF[girl?1:0], skin=SKINS[sp.sk%SKINS.length], hair=HAIRC[sp.hc%HAIRC.length], col=COLORS[sp.oc%COLORS.length][2], o=outfitOf(sp.ou);
   const B=(sp.oc2>=0&&sp.oc2<COLORS.length)?COLORS[sp.oc2][2]:null, bc=d=>B==null?d:B, texs=[]; g.userData.texs=texs;
@@ -248,6 +285,7 @@ function buildAvatar(sp){
     else if(a==="flower"){ const f=new THREE.Group(); f.position.set(-.16,.14,.12); f.rotation.set(-.2,-.8,0); f.add(ell(.026,.026,.018,0xffd34d,0,0,.01,10,8)); for(let k=0;k<6;k++){ const q=k/6*PI*2; f.add(ell(.027,.027,.011,0xff7aa5,Math.cos(q)*.04,Math.sin(q)*.04,0,10,8)); } head.add(f); } });
   g.userData.parts={legs,knees,arms,elbows,head,body,chest};
   g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=false; } });
+  finalize(g);
   g.scale.setScalar(3.1); return g; }
 
 /* ---------------------------------------------------------------- on the island: walks about, waves, stands still while being dressed */
