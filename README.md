@@ -61,4 +61,4 @@
 
 
 ## 语音
-词语、对话、测验听力和单字共 309 条语音由 Google Cloud Text-to-Speech 预先生成（词句：Chirp 3 HD；单字：WaveNet 慢速），放在 `audio/`，对应表是 `audio/clips.js`（`window.AUDIO_CLIPS`）。没有预生成的文字（例如听指令穿衣服的指令）仍用浏览器自带的朗读。
+词语、对话、测验听力和单字共 443 条语音（含组合片段）由 Google Cloud Text-to-Speech 预先生成（词句：Chirp 3 HD；单字：WaveNet 慢速），放在 `audio/`，对应表是 `audio/clips.js`（`window.AUDIO_CLIPS`）。「我穿…」那句话和听指令穿衣服的指令是把预生成的短片段（颜色＋量词、衣服名等，共约 130 条）按组合依次播放；缺任何一段就退回浏览器自带的朗读。

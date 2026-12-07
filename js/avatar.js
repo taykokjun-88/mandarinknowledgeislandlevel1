@@ -423,7 +423,19 @@ function sentence(sp){ const {o,ob}=parts(sp), c=COLORS[sp.oc%COLORS.length], ac
   const enMain=(mixed&&o.tz)?"school top":o.zh==="上衣"?"top":o.en.replace(/ \(.*\)/,"").toLowerCase();
   const en=`${c[1]} ${enMain}`+(B?` and ${B[1]} ${bn[2]}`:"");
   const bg=BAGS[sp.bag||0];
-  return {zh:`我穿${worn}${acc.length?`，戴${acc.map(a=>a[1]).join("、")}`:""}${bg[0]?`，背着${bg[1]}`:""}。`, en:`I'm wearing a ${en}${acc.length?` and ${acc.map(a=>a[2].toLowerCase()).join(", ")}`:""}${bg[0]?`, carrying a ${bg[2].toLowerCase()}`:""}.`}; }
+  const pp=[`我穿一${tz[0]}${c[0]}的`,tz[1]].concat(B?[`和一${bn[0]}${B[0]}的`,bn[1]]:[],acc.map(a=>`戴${a[1]}`),bg[0]?[`背着${bg[1]}`]:[]);
+  return {p:pp, zh:`我穿${worn}${acc.length?`，戴${acc.map(a=>a[1]).join("、")}`:""}${bg[0]?`，背着${bg[1]}`:""}。`, en:`I'm wearing a ${en}${acc.length?` and ${acc.map(a=>a[2].toLowerCase()).join(", ")}`:""}${bg[0]?`, carrying a ${bg[2].toLowerCase()}`:""}.`}; }
+/* speak a sentence built from short pre-generated clips (one per piece); falls back to the normal voice if any piece has no clip */
+let seqTok=0, seqEl=null;
+window.speakSeq=function(parts,text){ const C=window.AUDIO_CLIPS||{}, urls=(parts||[]).map(x=>C[String(x).trim()]);
+  if(!urls.length||urls.some(u=>!u)) return speak(text);
+  const tok=++seqTok; try{ if(typeof hasTTS!=="undefined"&&hasTTS) speechSynthesis.cancel(); }catch(e){}
+  seqEl=seqEl||new Audio(); let i=0;
+  const next=()=>{ if(tok!==seqTok) return; if(i>=urls.length){ Music.duck(false); return; }
+    seqEl.src=urls[i++]; seqEl.onended=()=>setTimeout(next,30); seqEl.onerror=()=>{ Music.duck(false); if(tok===seqTok){ seqTok++; speak(text); } };
+    const pr=seqEl.play(); if(pr&&pr.catch) pr.catch(()=>{ Music.duck(false); }); };
+  Music.duck(true); next(); };
+{ const os=window.speak; if(typeof os==="function") window.speak=function(){ seqTok++; try{ if(seqEl) seqEl.pause(); }catch(e){} return os.apply(this,arguments); }; }
 function sw(color,on,attr){ return `<button type="button" class="avsw ${on?"on":""}" ${attr} style="background:#${color.toString(16).padStart(6,"0")}" aria-label="颜色"></button>`; }
 const opt=(on,attr,zh,en)=>`<button type="button" class="avopt ${on?"on":""}" ${attr}>${T(zh,en)}</button>`;
 const hx=c=>"#"+c.toString(16).padStart(6,"0");
@@ -462,7 +474,7 @@ window.avatarView=function(view){
   else opts=`<div class="row"><input id="avName" class="petin" maxlength="12" value="${esc(sp.nm||"")}" placeholder="给小人取个名字" data-nopy><button class="btn" type="button" id="avNameGo">${T("保存","Save")}</button></div>`;
   setHTML(view, `<div class="avsay"><span data-nopy>${esc(s.zh)}</span><small>${esc(s.en)}</small><button class="btn sm" type="button" id="avSpeak">▶</button></div>${catBar}<div class="avopts">${opts}</div>
     <p class="sw-msg" style="margin:0">${T("在「探索」里点词汇卡、做「今日 5 分钟」收集词，就能解锁更多衣服。","Collect words in Explore and Today's 5 minutes to unlock more outfits.")}</p>`);
-  const apply=(patch,say)=>{ state.avatar=Object.assign(spec(),patch); save(); avRebuild(); window.avatarView(view); if(say) speak(sentence(spec()).zh); };
+  const apply=(patch,say)=>{ state.avatar=Object.assign(spec(),patch); save(); avRebuild(); window.avatarView(view); if(say){ const q=sentence(spec()); speakSeq(q.p,q.zh); } };
   const lockedMsg=x=>toast(x.n?`再多收集一些词（一共 ${x.n} 个），就能解锁。在「探索」和「今日 5 分钟」里收集。`:`先在「探索」里点一下「${x.need}」，收集这个词，就能解锁。`,x.n?`Collect ${x.n} words in Explore and Today's 5 minutes to unlock this.`:`Tap “${x.need}” in Explore to collect it and unlock this.`);
   const on=(sel,f)=>view.querySelectorAll(sel).forEach(b=>b.onclick=()=>f(b));
   on("[data-cat]",b=>{ cat=b.dataset.cat; window.avatarView(view); });
@@ -476,10 +488,10 @@ window.avatarView=function(view){
   on("[data-ac]",b=>{ const a=b.dataset.ac, cur2=(spec().ac||[]).slice(), i=cur2.indexOf(a); const clearH=()=>HEADW.forEach(h=>{ const j=cur2.indexOf(h); if(j>=0) cur2.splice(j,1); });
     if(a==="none") clearH(); else if(i>=0) cur2.splice(i,1); else { if(HEADW.includes(a)) clearH(); cur2.push(a); } apply({ac:cur2},true); });
   on("[data-ahc]",b=>apply({ahc:+b.dataset.ahc},false)); on("[data-bag]",b=>apply({bag:+b.dataset.bag},true)); on("[data-bgc]",b=>apply({bgc:+b.dataset.bgc},false)); on("[data-em]",b=>apply({em:+b.dataset.em},false));
-  const sp2=document.getElementById("avSpeak"); if(sp2) sp2.onclick=()=>speak(sentence(spec()).zh);
+  const sp2=document.getElementById("avSpeak"); if(sp2) sp2.onclick=()=>{ const q=sentence(spec()); speakSeq(q.p,q.zh); };
   const ng=document.getElementById("avNameGo"); if(ng) ng.onclick=()=>{ state.avatar=Object.assign(spec(),{nm:String($("#avName").value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,12)}); save(); toast("名字保存了","Name saved"); };
   rubify(view); };
-window.M1A={buildAvatar, spec, sentence, avRebuild, unlocked, snapCanvas, snapURL, COLORS, OUTFITS};
+window.M1A={allParts:()=>{ const S=new Set(), cs=COLORS.map(c=>c[0]); OUTFITS.forEach(o=>{ [[o.mw,o.zh],o.tz].filter(Boolean).forEach(([m,n])=>{ cs.forEach(c=>S.add(`我穿一${m}${c}的`)); S.add(n); }); if(o.bt){ cs.forEach(c=>S.add(`和一${o.bt[0]}${c}的`)); S.add(o.bt[1]); } }); ["裙子","短裤"].forEach(n=>{ cs.forEach(c=>S.add(`和一条${c}的`)); S.add(n); }); ACCS.forEach(a=>S.add("戴"+a[1])); BAGS.slice(1).forEach(b=>S.add("背着"+b[1])); return [...S]; }, buildAvatar, spec, sentence, avRebuild, unlocked, snapCanvas, snapURL, COLORS, OUTFITS};
 
 const css=document.createElement("style"); css.textContent=`
 .avsay{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:var(--panel-2);position:relative;font-size:17px;font-weight:700}

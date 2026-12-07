@@ -15,9 +15,12 @@ function makeRound(n){
   const st=n<2?1:n<5?2:3, set=shuffle(SETS)[0], r={st,set,c1:shuffle(COL)[0]};
   if(st>=2&&set.bot) r.c2=shuffle(COL.filter(c=>c!==r.c1))[0];
   if(st===3){ const kind=["hat","shoes","glasses"][n%3]; r.extra=kind; r.c3=shuffle(COL)[0]; }
-  r.zh=sayZh(r); r.en=sayEn(r); return r; }
+  r.zh=sayZh(r); r.en=sayEn(r); r.p=sayParts(r); return r; }
 function sayZh(r){ let s=`请穿一${r.set.top[0]}${cn(r.c1)}的${r.set.top[1]}`; if(r.c2!=null) s+=`和一${r.set.bot[0]}${cn(r.c2)}的${r.set.bot[1]}`;
   if(r.extra==="hat") s+=`，再戴一顶${cn(r.c3)}的帽子`; if(r.extra==="shoes") s+=`，再穿一双${cn(r.c3)}的鞋`; if(r.extra==="glasses") s+="，再戴一副眼镜"; return s+"。"; }
+function sayParts(r){ const p=[`请穿一${r.set.top[0]}${cn(r.c1)}的`,r.set.top[1]]; if(r.c2!=null) p.push(`和一${r.set.bot[0]}${cn(r.c2)}的`,r.set.bot[1]);
+  if(r.extra==="hat") p.push(`再戴一顶${cn(r.c3)}的帽子`); if(r.extra==="shoes") p.push(`再穿一双${cn(r.c3)}的鞋`); if(r.extra==="glasses") p.push("再戴一副眼镜"); return p; }
+function allParts(){ const S=new Set(); SETS.forEach(st=>{ COL.forEach(c=>{ S.add(`请穿一${st.top[0]}${cn(c)}的`); S.add(`再戴一顶${cn(c)}的帽子`); S.add(`再穿一双${cn(c)}的鞋`); if(st.bot) S.add(`和一${st.bot[0]}${cn(c)}的`); }); S.add(st.top[1]); if(st.bot) S.add(st.bot[1]); }); S.add("再戴一副眼镜"); return [...S]; }
 function sayEn(r){ let s=`Wear a ${cen(r.c1)} ${r.set.top[2]}`; if(r.c2!=null) s+=` and ${cen(r.c2)} ${r.set.bot[2]}`;
   if(r.extra==="hat") s+=`, and put on a ${cen(r.c3)} cap`; if(r.extra==="shoes") s+=`, and ${cen(r.c3)} shoes`; if(r.extra==="glasses") s+=", and put on glasses"; return s+"."; }
 function myBase(){ const a=Object.assign({},(M1A.spec?M1A.spec():{})); return {bd:a.bd||0,sk:a.sk!=null?a.sk:2,fc:a.fc||0,es:a.es||0,ec:a.ec||0,bw:a.bw||0,fk:a.fk||0,fw:a.fw||0,hs:a.hs||0,hc:a.hc||0}; }
@@ -47,8 +50,8 @@ function dressRound(body){
     <div id="drMsg"></div><div class="row" style="justify-content:center;margin-top:6px"><button class="btn" type="button" id="drOk">${T("好了！","Done!")}</button></div>`);
   bindBack(body);
   const img=$("#drImg"), paint=()=>{ img.src=M1A.snapURL(specOf(w),220,275); const sp=gs.rounds[gs.n].set; $("#drB").hidden=!(gs.rounds[gs.n].c2!=null)||!SETS.find(s=>s.id===w.set).bot; };
-  paint(); speak(r.zh);
-  $("#drSay").onclick=()=>speak(r.zh);
+  paint(); speakSeq(r.p,r.zh);
+  $("#drSay").onclick=()=>speakSeq(r.p,r.zh);
   $("#drSub").onclick=()=>{ const t=$("#drTxt"); t.hidden=false; setHTML(t,`<span data-nopy>${esc(r.zh)}</span><br><small>${esc(r.en)}</small>`); };
   body.querySelectorAll(".dr-set").forEach(b=>b.onclick=()=>{ if(gs.done) return; w.set=b.dataset.set; body.querySelectorAll(".dr-set").forEach(x=>x.classList.toggle("on",x===b)); if(w.c2==null&&SETS.find(s=>s.id===w.set).bot) w.c2=COL[1]; paint(); });
   body.querySelectorAll(".dr-c").forEach(b=>b.onclick=()=>{ if(gs.done) return; const k=b.dataset.k, c=+b.dataset.c; w[k]=(c<0)?null:c; b.parentNode.querySelectorAll(".dr-c").forEach(x=>x.classList.toggle("on",x===b)); paint(); });
@@ -67,6 +70,7 @@ function dressEnd(body){
   bindBack(body); $("#drAgain").onclick=()=>dressStart(body); if(pass) FX.confetti&&FX.confetti(); }
 
 if(!GAMES.find(x=>x.id==="dress")) GAMES.push({id:"dress",name:"听指令穿衣服",en:"Dress by Command",cv:"e:👗",desc:"听中文指令，给小人穿对衣服和颜色",descEn:"Hear the instruction and dress the figure correctly"});
+window.M1D={allParts};
 window.XG=Object.assign(window.XG||{},{dress:dressStart});
 
 const css=document.createElement("style"); css.textContent=`.dr-top{display:flex;gap:10px;align-items:center;margin:6px 0}.dr-top img{border-radius:14px;background:var(--panel-2);flex:none}.dr-cmd{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1;min-width:0}
