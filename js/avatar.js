@@ -140,9 +140,15 @@ function patMat(kind,hex,texs){
    The figure is built from ~150 little meshes. Rendering that costs ~150 draw calls, which is what hurts phones, not the triangles.
    So after building, every animated part (head, torso, each arm/leg segment) has its plain-coloured meshes baked into ONE mesh with
    vertex colours; textured pieces (face, patterns) stay separate. Each mesh then gets an inverted-hull outline for the toon look. */
-let AVMAT=null, AVOUT=null;
+let AVMAT=null, AVOUT=null, TOONG=null, TOONF=null; const toonCache=new Map();
+/* cartoon shading: a few soft bands instead of a smooth gradient (window.AV_TOON=false switches it off) */
+function bandTex(b){ const t=new THREE.DataTexture(new Uint8Array(b),b.length,1,THREE.RedFormat); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
+function toonGrad(face){ if(face) return TOONF||(TOONF=bandTex([175,200,222,240,255])); return TOONG||(TOONG=bandTex(window.AV_BANDS||[110,165,220,255])); }
+function toonify(o){ if(window.AV_TOON===false||!o.isMesh||o.userData.outline||Array.isArray(o.material)) return; const m=o.material; if(!m||!m.isMeshStandardMaterial) return;
+  const mk=()=>{ const t=new THREE.MeshToonMaterial({color:m.color.clone(),map:m.map||null,gradientMap:toonGrad(!!m.emissiveMap),side:m.side,transparent:m.transparent,opacity:m.opacity}); if(m.emissiveMap){ t.emissive=m.emissive.clone(); t.emissiveMap=m.emissiveMap; t.emissiveIntensity=m.emissiveIntensity; } return t; };
+  if(m.userData&&m.userData.shared){ let t=toonCache.get(m.uuid); if(!t){ t=mk(); t.userData.shared=true; toonCache.set(m.uuid,t); } o.material=t; } else { const t=mk(); m.dispose(); o.material=t; } }
 function avMats(){
-  if(!AVMAT){ AVMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,side:THREE.DoubleSide}); AVMAT.userData.shared=true;
+  if(!AVMAT){ AVMAT=window.AV_TOON===false?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,side:THREE.DoubleSide}):new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad(),side:THREE.DoubleSide}); AVMAT.userData.shared=true;
     AVOUT=new THREE.ShaderMaterial({ side:THREE.BackSide, uniforms:{oc:{value:new THREE.Color(0x3b2a2a)},ot:{value:window.AV_OUTLINE_W||1}},
       vertexShader:`attribute float ow; uniform float ot; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal); float t=(.0075+.0011*(-mv.z))*ow*ot; mv.xyz+=n*t; gl_Position=projectionMatrix*mv; }`,
       fragmentShader:`uniform vec3 oc; void main(){ gl_FragColor=vec4(oc,1.); }` }); AVOUT.userData.shared=true; }
@@ -171,7 +177,7 @@ function finalize(g){
   groups.forEach(mergeGroup);
   /* leftover textured meshes (face, patterns) get their own outline */
   const left=[]; g.traverse(o=>{ if(o.isMesh&&!o.userData.merged&&!o.userData.outline&&o.parent) left.push(o); });
-  left.forEach(o=>addOutline(o.parent,o)); }
+  left.forEach(o=>{ toonify(o); addOutline(o.parent,o); }); }
 
 function buildAvatar(sp){
   const g=new THREE.Group(), girl=sp.bd===1, P0=PROF[girl?1:0], skin=SKINS[sp.sk%SKINS.length], hair=HAIRC[sp.hc%HAIRC.length], col=COLORS[sp.oc%COLORS.length][2], o=outfitOf(sp.ou), obx=sp.ob?outfitOf(sp.ob):o, ob=(!o.one&&obx.bot&&!obx.one)?obx:o;
@@ -317,8 +323,8 @@ function buildAvatar(sp){
       [-3,-2,-1,0,1,2,3].forEach(k=>{ const q=hp((.4+Math.abs(k)*.004)*PI,.5*PI+k*.06*PI,-.004); head.add(ell(.072,.03,.05,hair,q[0],q[1],q[2],10,8)); }); }
     const fr=ell(.19,.05,.085,hair,girl?-.02:.0,.14,.15,16,8); fr.rotation.set(-.55,0,girl?.2:.12); head.add(fr);
     [-1,1].forEach(s=>{ const l=ell(.03,girl?.09:.055,.05,hair,s*(hx-.004),girl?-.06:-.02,.08,10,8); l.rotation.x=-.1; head.add(l); });
-    if(hairy==="long"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.215,.24,.34,26,1,true,PI*.3,PI*1.4),mat(hair,true)); c.position.set(0,-.12,-.03); head.add(c); head.add(shell(hx+A+.006,.12,hz+A+.006,.5*PI,PI,PI*.62,PI*2.38,hair,0,-.12,-.03)); }
-    if(hairy==="bob"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.222,.238,.17,26,1,true,PI*.32,PI*1.36),mat(hair,true)); c.position.set(0,-.06,-.02); head.add(c); head.add(shell(hx+A+.004,.1,hz+A+.004,.5*PI,PI,PI*.62,PI*2.38,hair,0,-.06,-.02)); }
+    if(hairy==="long"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.215,.24,.34,26,1,true,PI*.3,PI*1.4),mat(hair,true)); c.position.set(0,-.12,-.03); head.add(c); head.add(shell(hx+A+.006,.12,hz+A+.006,.5*PI,PI,PI*.8,PI*2.2,hair,0,-.12,-.03)); }
+    if(hairy==="bob"){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.222,.238,.17,26,1,true,PI*.32,PI*1.36),mat(hair,true)); c.position.set(0,-.06,-.02); head.add(c); head.add(shell(hx+A+.004,.1,hz+A+.004,.5*PI,PI,PI*.82,PI*2.18,hair,0,-.06,-.02)); }
     if(hairy==="twin"){ [-1,1].forEach(q=>{ const t=seg(.055,.02,.3,hair,12); t.position.set(q*.22,.06,-.04); t.rotation.z=q*.25; head.add(t); head.add(ell(.05,.05,.05,0xff6b8b,q*.2,.1,-.04,10,8)); head.add(ell(.04,.04,.04,hair,q*.25,-.24,-.04,10,8)); }); }
     if(hairy==="braid"){ head.add(ell(.11,.08,.08,hair,0,.1,-.15,12,8)); for(let k=0;k<5;k++){ head.add(ell(.05,.05,.05,hair,(k%2?.012:-.012),.0-k*.07,-.2-k*.012,10,8)); } head.add(ell(.035,.035,.035,0xff6b8b,0,-.34,-.26,8,6)); }
     if(hairy==="spiky") for(let k=0;k<9;k++){ const a=k/9*PI*2, r=.13+.04*(k%2), cn=new THREE.Mesh(new THREE.ConeGeometry(.052,.17,8),mat(hair)); cn.position.set(Math.cos(a)*r,.22+.02*(k%2),Math.sin(a)*r*.9-.02); cn.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); head.add(cn); }
