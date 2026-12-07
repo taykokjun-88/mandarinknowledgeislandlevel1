@@ -364,10 +364,16 @@ function buildAvatar(sp){
 
 /* ---------------------------------------------------------------- portraits (for the dress-up game and the share card): render a still of the figure with the game's own renderer */
 let snapRig=null; const snapCache={};
-function snapCanvas(sp,w,h,yaw){
+function snapCanvas(sp,w,h,yaw,pose){
   if(typeof renderer==="undefined"||!renderer) return null;
   if(!snapRig){ const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x9ab88a,1.7)); const dl=new THREE.DirectionalLight(0xffffff,2.4); dl.position.set(3,6,7); sc.add(dl); snapRig={sc,cam:new THREE.PerspectiveCamera(28,1,.1,60)}; }
-  const {sc,cam}=snapRig, g=buildAvatar(Object.assign({},DEF,sp)); g.rotation.y=yaw==null?-.25:yaw; sc.add(g);
+  const {sc,cam}=snapRig, g=buildAvatar(Object.assign({},DEF,sp)); g.rotation.y=yaw==null?-.25:yaw;
+  { const P=g.userData.parts; if(P&&pose){ const A=P.arms, E=P.elbows, L=P.legs;
+    if(pose===1){ A[1].rotation.z=2.6; E[1].rotation.z=.25; }
+    else if(pose===2){ A[0].rotation.z=-2.7; A[1].rotation.z=2.7; }
+    else if(pose===3){ g.position.y=.3; A[0].rotation.z=-2.2; A[1].rotation.z=2.2; L[0].rotation.x=-.5; L[1].rotation.x=.3; P.knees[0].rotation.x=.8; P.knees[1].rotation.x=.5; }
+    else if(pose===4){ A[0].rotation.x=-1.2; A[1].rotation.x=-1.2; E[0].rotation.x=-.8; E[1].rotation.x=-.8; } } }
+  sc.add(g);
   cam.aspect=w/h; cam.position.set(0,1.75,8.4); cam.lookAt(0,1.5,0); cam.updateProjectionMatrix();
   const rt=new THREE.WebGLRenderTarget(w,h,{samples:4}), buf=new Uint8Array(w*h*4), cc=new THREE.Color(), ca=renderer.getClearAlpha(), prevT=renderer.getRenderTarget(); renderer.getClearColor(cc);
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(sc,cam); renderer.readRenderTargetPixels(rt,0,0,w,h,buf); renderer.setRenderTarget(prevT); renderer.setClearColor(cc,ca);
@@ -375,7 +381,7 @@ function snapCanvas(sp,w,h,yaw){
   const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const x=cv.getContext("2d"), im=x.createImageData(w,h);
   for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){ const si=((h-1-yy)*w+xx)*4, di=(yy*w+xx)*4; for(let k=0;k<3;k++) im.data[di+k]=Math.min(255,Math.pow(buf[si+k]/255,1/2.2)*255*1.05); im.data[di+3]=buf[si+3]; }
   x.putImageData(im,0,0); return cv; }
-function snapURL(sp,w=220,h=275,yaw){ const k=JSON.stringify([sp,w,h,yaw]); if(snapCache[k]) return snapCache[k]; const cv=snapCanvas(sp,w,h,yaw); if(!cv) return ""; const u=cv.toDataURL("image/png"); const ks=Object.keys(snapCache); if(ks.length>60) delete snapCache[ks[0]]; return snapCache[k]=u; }
+function snapURL(sp,w=220,h=275,yaw,pose){ const k=JSON.stringify([sp,w,h,yaw,pose]); if(snapCache[k]) return snapCache[k]; const cv=snapCanvas(sp,w,h,yaw,pose); if(!cv) return ""; const u=cv.toDataURL("image/png"); const ks=Object.keys(snapCache); if(ks.length>60) delete snapCache[ks[0]]; return snapCache[k]=u; }
 
 /* ---------------------------------------------------------------- on the island: walks about, waves, stands still while being dressed */
 let av=null, st={x:0,z:0,tx:null,tz:null,pause:1.5,wave:0,heading:0,walk:0,lastT:0,pose:false,wasPose:false};
