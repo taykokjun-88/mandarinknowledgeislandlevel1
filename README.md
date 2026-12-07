@@ -58,3 +58,7 @@
 在线网址：https://taykokjun-88.github.io/mandarinknowledgeislandlevel1/
 
 第三方库：three.js (MIT)、pinyin-pro (MIT)、Hanzi Writer (MIT)、hanzi-writer-data（Arphic Public License，见 `lib/hanzi-data/ARPHICPL.TXT`）、MediaPipe Tasks Vision 与手部模型 (Apache-2.0)、transformers.js (Apache-2.0)、Whisper 模型（OpenAI，MIT；量化版来自 Xenova/whisper-tiny，备用副本取自 npm 包 sts-whisper-tiny）。教材：《轻松学中文 1》。
+
+
+## 语音
+词语、对话、测验听力和单字共 309 条语音由 Google Cloud Text-to-Speech 预先生成（词句：Chirp 3 HD；单字：WaveNet 慢速），放在 `audio/`，对应表是 `audio/clips.js`（`window.AUDIO_CLIPS`）。没有预生成的文字（例如听指令穿衣服的指令）仍用浏览器自带的朗读。
