@@ -418,9 +418,20 @@ function avTick(t){ const o=isles[HOME_I]; if(o&&!av){ avSpawn(); st.lastT=t; re
   P.knees[0].rotation.x=walking?.5*Math.max(0,-Math.cos(ph))*k:0; P.knees[1].rotation.x=walking?.5*Math.max(0,Math.cos(ph))*k:0;
   P.arms[0].rotation.x=-sw*.75; P.arms[1].rotation.x=sw*.75; P.arms[0].rotation.z=-.1; P.arms[1].rotation.z=.1;
   P.elbows[0].rotation.x=-(.14+.5*Math.max(0,sw*.75)); P.elbows[1].rotation.x=-(.14+.5*Math.max(0,-sw*.75));
+  if(st.hop>0){ st.hop-=dt; const u=1-st.hop/.9; P.arms[0].rotation.x=P.arms[1].rotation.x=PI*.9; P.arms[0].rotation.z=-.25; P.arms[1].rotation.z=.25; P.elbows[0].rotation.x=P.elbows[1].rotation.x=-.3; P.legs[0].rotation.x=P.legs[1].rotation.x=0; P.knees[0].rotation.x=P.knees[1].rotation.x=0; st.lift=Math.abs(Math.sin(u*PI*2))*.9; if(st.hop<=0) st.lift=0; } else st.lift=0;
   if(st.wave>0){ st.wave-=dt; P.arms[1].rotation.x=PI*.86; P.arms[1].rotation.z=.12; P.elbows[1].rotation.x=-.5; P.elbows[1].rotation.z=Math.sin(t*13)*.45; } else P.elbows[1].rotation.z=0;
   P.body.position.y=Math.abs(Math.sin(ph))*(walking?.03:0); P.chest.scale.y=1+Math.sin(t*2)*.004; P.head.rotation.y=st.tx==null&&!st.pose?Math.sin(t*.8)*.25:0;
-  av.position.set(st.x, terrainH(o.sh,st.x,st.z)+.02, st.z); }
+  av.position.set(st.x, terrainH(o.sh,st.x,st.z)+.02+(st.lift||0), st.z); }
+
+/* tap the little person on the island: it turns to you, waves or hops, and says something */
+const TAPS=[["wave","你好！"],["hop","耶！"],["wave","谢谢！"],["hop","老师好！"],["wave","再见！"]]; let tapN=0;
+(function(){ let ray=null, v=null, d=null;
+  addEventListener("pointerdown",e=>{ d=[e.clientX,e.clientY]; },true);
+  addEventListener("pointerup",e=>{ if(!d||!av||e.target!==renderer.domElement) return; const dx=e.clientX-d[0], dy=e.clientY-d[1]; d=null; if(dx*dx+dy*dy>49||cur!==HOME_I) return;
+    if(!ray){ ray=new THREE.Raycaster(); v=new THREE.Vector2(); } const rc=renderer.domElement.getBoundingClientRect(); v.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1); ray.setFromCamera(v,camera);
+    if(!ray.intersectObject(av,true).length) return; e.stopImmediatePropagation(); e.preventDefault();
+    const [k,w]=TAPS[tapN++%TAPS.length]; st.tx=null; st.walk=0; st.pause=Math.max(st.pause,3.5); st.heading=Math.atan2(camera.position.x-av.position.x, camera.position.z-av.position.z);
+    if(k==="hop") st.hop=.9; else st.wave=1.8; try{ speak(w); }catch(_){} },true); })();
 
 /* ---------------------------------------------------------------- the dressing-up panel (the 「小人」 tab on My island) */
 let cat="set";

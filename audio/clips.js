@@ -442,5 +442,9 @@ window.AUDIO_CLIPS={
 "请穿一条绿色的": "audio/b424e5d091.mp3",
 "请穿一条白色的": "audio/a879ca0aa8.mp3",
 "请穿一条黑色的": "audio/83746d62ab.mp3",
-"再戴一副眼镜": "audio/ddb893a01e.mp3"
+"再戴一副眼镜": "audio/ddb893a01e.mp3",
+"你好！": "audio/1dc6430f54.mp3",
+"你好，我是我的小人！": "audio/1a7a32f437.mp3",
+"再见！": "audio/6cd147b38e.mp3",
+"耶！": "audio/b838a0a49a.mp3"
 };
