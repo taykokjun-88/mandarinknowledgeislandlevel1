@@ -453,12 +453,12 @@ function sentence(sp){ const {o,ob}=parts(sp), c=COLORS[sp.oc%COLORS.length], ac
   return {p:pp, zh:`我穿${worn}${acc.length?`，戴${acc.map(a=>a[1]).join("、")}`:""}${bg[0]?`，背着${bg[1]}`:""}。`, en:`I'm wearing a ${en}${acc.length?` and ${acc.map(a=>a[2].toLowerCase()).join(", ")}`:""}${bg[0]?`, carrying a ${bg[2].toLowerCase()}`:""}.`}; }
 /* speak a sentence built from short pre-generated clips (one per piece); falls back to the normal voice if any piece has no clip */
 let seqTok=0, seqEl=null;
-window.speakSeq=function(parts,text){ const C=window.AUDIO_CLIPS||{}, urls=(parts||[]).map(x=>C[String(x).trim()]);
+window.speakSeq=function(parts,text){ const C=window.AUDIO_CLIPS||{}, urls=(parts||[]).map(x=>typeof clipOf==="function"?clipOf(x):C[String(x).trim()]);
   if(!urls.length||urls.some(u=>!u)) return speak(text);
   const tok=++seqTok; try{ if(typeof hasTTS!=="undefined"&&hasTTS) speechSynthesis.cancel(); }catch(e){}
   seqEl=seqEl||new Audio(); let i=0;
   const next=()=>{ if(tok!==seqTok) return; if(i>=urls.length){ Music.duck(false); return; }
-    seqEl.src=urls[i++]; seqEl.onended=()=>setTimeout(next,30); seqEl.onerror=()=>{ Music.duck(false); if(tok===seqTok){ seqTok++; speak(text); } };
+    seqEl.src=urls[i]+(i>0?"#t=0.15":""); i++;   /* every clip starts with 150 ms of silence: keep it before the first piece, skip it between pieces */ seqEl.onended=()=>setTimeout(next,30); seqEl.onerror=()=>{ Music.duck(false); if(tok===seqTok){ seqTok++; speak(text); } };
     const pr=seqEl.play(); if(pr&&pr.catch) pr.catch(()=>{ Music.duck(false); }); };
   Music.duck(true); next(); };
 { const os=window.speak; if(typeof os==="function") window.speak=function(){ seqTok++; try{ if(seqEl) seqEl.pause(); }catch(e){} return os.apply(this,arguments); }; }

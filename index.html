@@ -661,10 +661,17 @@ function speechRate(text){
   if(!first) return SPEECH_RATE;
   return first===hz.length ? 0.58 : 0.62;
 }
+/* pre-generated clip for a text: exact text first, then the same text without (or with) a final 。/！, so 你好 also finds the 你好！ clip. ？ is kept, a question is read differently. Clips that failed to load are skipped. */
+window.__clipBad=window.__clipBad||new Set();
+function clipOf(text){ const C=window.AUDIO_CLIPS; if(!C) return null; const k=String(text==null?"":text).trim(); if(!k) return null;
+  const s=k.replace(/[\s。．.！!]+$/u,"");
+  for(const c of [k,s,s+"！",s+"。"]){ const u=c&&C[c]; if(u && !window.__clipBad.has(u)) return u; }
+  return null; }
+window.clipOf=clipOf;
 let ttsFails=0, ttsTok=0;
 function speak(text){
   if(!text || !String(text).trim()) return;
-  { const clip=window.AUDIO_CLIPS&&window.AUDIO_CLIPS[String(text).trim()]; if(clip && typeof playClip==="function"){ try{ if(playClip(clip,text)) return; }catch(e){} } }   // a recorded / pre-generated clip for this exact text, if one exists
+  { const clip=window.__noClip?null:clipOf(text); if(clip && typeof playClip==="function"){ try{ if(playClip(clip,text)) return; }catch(e){} } }   // a recorded / pre-generated clip for this exact text, if one exists
   if(!hasTTS){ toast("这个浏览器不支持朗读，请看拼音。"); return; }
   const tok=++ttsTok, clean=text.replace(/——/g,"，");
   const run=(attempt)=>{

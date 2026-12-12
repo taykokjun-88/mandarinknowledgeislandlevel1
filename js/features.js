@@ -250,14 +250,17 @@ if(typeof GAMES!=="undefined"){
   GAMES.push({id:"ls", name:"听音挑战", en:"Listening Streak", cv:"e:👂", desc:"听发音选词，3 条命，越答越快", descEn:"Hear a word, pick it — 3 lives, faster each time"});
   GAMES.push({id:"py", name:"拼音打字", en:"Pinyin Typing", cv:"e:⌨️", desc:"看汉字，打出带声调的拼音", descEn:"See a word, type its pinyin with tones"}); }
 window.XG={dlg:dlgStart, ls:lsStart, py:pyStart};
-/* pre-generated audio clips: window.AUDIO_CLIPS = {"鸡肉":"audio/xxxx.mp3", ...}. speak() plays a clip when its exact text has one, otherwise the browser voice. */
+/* pre-generated audio clips: window.AUDIO_CLIPS = {"鸡肉":"audio/xxxx.mp3", ...}. speak() plays a clip when its text has one (clipOf ignores a final 。/！), otherwise the browser voice.
+   Every clip starts with about 150 ms of silence, so a sound output that is just waking up does not swallow the first consonant. */
 window.AUDIO_CLIPS=window.AUDIO_CLIPS||{};
 let clipEl=null;
 window.playClip=(url,text)=>{ try{ if(hasTTS) speechSynthesis.cancel(); }catch(e){}
   clipEl=clipEl||new Audio(); clipEl.src=url;
   clipEl.onended=()=>Music.duck(false);
-  clipEl.onerror=()=>{ Music.duck(false); delete window.AUDIO_CLIPS[String(text).trim()]; speak(text); };   // clip missing → fall back to the browser voice
-  Music.duck(true); const pr=clipEl.play(); if(pr&&pr.catch) pr.catch(()=>{ Music.duck(false); delete window.AUDIO_CLIPS[String(text).trim()]; speak(text); });
+  const bad=()=>{ Music.duck(false); window.__clipBad&&window.__clipBad.add(url); speak(text); };
+  clipEl.onerror=bad;   // clip missing → fall back to the browser voice
+  // play() refused (e.g. no tap yet): use the browser voice this time but keep the clip. AbortError only means a newer clip replaced this one.
+  Music.duck(true); const pr=clipEl.play(); if(pr&&pr.catch) pr.catch(e=>{ if(e&&e.name==="AbortError") return; Music.duck(false); window.__noClip=true; try{ speak(text); }finally{ window.__noClip=false; } });
   return true; };
 window.M1X={openReview, openCodex, questCheck, pyCheck, allWords};
 wrap("gameDone",()=>questCheckSoon());
